@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掌聲不響——貓掌肉球排列形狀對減震與吸音效果的影響｜研究構想企劃書</title>
+<meta name="description" content="新北市中小學科學展覽會（國小組）研究構想企劃書：探討貓掌肉球排列形狀對減震與吸音效果的影響。">
+<style>
+  :root {
+    --ink: #1f2328;
+    --quiet: #5f6670;
+    --line: #e3e5e8;
+    --bg: #ffffff;
+    --soft: #f6f7f9;
+    --accent: #2f6fdb;
+    --accent-soft: #eaf1fd;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.8;
+    font-size: 16px;
+  }
+  a { color: var(--accent); }
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,.94); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.top .bar {
+    max-width: 1160px; margin: 0 auto; padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  header.top .brand { font-weight: 700; font-size: 15px; }
+  header.top button {
+    font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); cursor: pointer;
+  }
+  header.top button:hover { border-color: var(--accent); color: var(--accent); }
+  .layout { max-width: 1160px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; }
+  nav.toc { position: sticky; top: 72px; align-self: start; padding: 28px 0; max-height: calc(100vh - 72px); overflow: auto; }
+  nav.toc p { margin: 0 0 8px; font-size: 13px; color: var(--quiet); font-weight: 600; }
+  nav.toc a { display: block; padding: 4px 10px; font-size: 14px; color: var(--quiet); text-decoration: none; border-left: 2px solid var(--line); }
+  nav.toc a:hover, nav.toc a.active { color: var(--accent); border-left-color: var(--accent); }
+  main { padding: 32px 0 80px; min-width: 0; }
+  .hero { padding: 8px 0 24px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .hero .kicker { color: var(--accent); font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+  .hero h1 { font-size: 30px; line-height: 1.4; margin: 0 0 12px; }
+  .hero .lead { font-size: 17px; margin: 0; }
+  .hero .meta { color: var(--quiet); font-size: 14px; margin-top: 10px; }
+  h2 { font-size: 23px; margin: 48px 0 12px; padding-top: 8px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p { margin: 10px 0; }
+  ul, ol { padding-left: 1.4em; margin: 10px 0; }
+  li { margin: 4px 0; }
+  .table-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: var(--radius); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.hl td { background: var(--accent-soft); }
+  figure { margin: 20px 0; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 13px; color: var(--quiet); margin-top: 6px; }
+  .note { background: var(--soft); border-radius: var(--radius); padding: 12px 16px; font-size: 15px; }
+  .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 var(--radius) var(--radius) 0; }
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .checklist input { margin-top: 7px; width: 16px; height: 16px; accent-color: var(--accent); }
+  .checklist input:checked + span { color: var(--quiet); text-decoration: line-through; }
+  .sheet-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 12px 0; }
+  .sheet-controls label { display: grid; font-size: 13px; color: var(--quiet); gap: 4px; }
+  .sheet-controls input, .sheet-controls select { font: inherit; font-size: 15px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; width: 120px; }
+  .sheet-controls button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+  .sheet-controls button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  table.sheet td { padding: 4px 6px; }
+  table.sheet input { width: 100%; min-width: 64px; font: inherit; font-size: 14px; padding: 5px 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; text-align: right; }
+  table.sheet input:focus { outline: none; border-color: var(--accent); background: #fff; }
+  table.sheet input.memo { text-align: left; min-width: 120px; }
+  table.sheet tr.avg td { background: var(--soft); font-weight: 600; }
+  table.sheet td.calc { color: var(--quiet); text-align: right; font-variant-numeric: tabular-nums; }
+  footer { border-top: 1px solid var(--line); color: var(--quiet); font-size: 13px; padding: 20px; text-align: center; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; gap: 0; }
+    nav.toc { display: none; }
+    .hero h1 { font-size: 24px; }
+  }
+  @media print {
+    header.top, nav.toc, .no-print { display: none !important; }
+    .layout { display: block; max-width: none; padding: 0; }
+    main { padding: 0; }
+    body { font-size: 12pt; }
+    h2 { break-after: avoid; }
+    figure, .table-wrap { break-inside: avoid; }
+    table.sheet input { border: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="bar">
+    <span class="brand">掌聲不響｜研究構想企劃書</span>
+    <button type="button" onclick="window.print()">列印／存成 PDF</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目錄">
+    <p>目錄</p>
+    <a href="#basic">基本資料</a>
+    <a href="#s1">一、研究動機</a>
+    <a href="#s2">二、目的與假設</a>
+    <a href="#s3">三、前人研究</a>
+    <a href="#s4">四、實驗設計</a>
+    <a href="#s5">五、量測方法</a>
+    <a href="#s6">六、進度規劃</a>
+    <a href="#s7">七、限制與討論</a>
+    <a href="#s8">八、給老師與隊友</a>
+    <a href="#s9">九、材料與器材</a>
+    <a href="#s10">十、製作步驟</a>
+    <a href="#s11">十一、操作與紀錄</a>
+    <a href="#appendix">附錄：修訂對照</a>
+  </nav>
+
+  <main>
+    <section class="hero" id="basic">
+      <p class="kicker">新北市中小學科學展覽會（國小組）｜研究構想企劃書・修訂版</p>
+      <h1>掌聲不響——探討貓掌「肉球排列形狀」對減震與吸音效果的影響</h1>
+      <p class="lead">本作品探討：在材質、厚度、總面積都相同時，墊子的「形狀與排列」如何影響撞擊的聲音和震動，並找出背後的規律。</p>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>提案學生</th><td>四年＿＿班 ＿＿＿＿＿＿（預計 116 學年度以五年級身分參賽）</td></tr>
+            <tr><th>預計報名科別</th><td>物理科（核心為力學與聲學；以當年度簡章的科別定義為準）</td></tr>
+            <tr><th>擬邀指導老師</th><td>＿＿＿＿＿＿ 老師</td></tr>
+            <tr><th>招募隊友名額</th><td>1～2 名（共 2～3 人一組）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s1">
+      <h2>一、研究動機與問題意識</h2>
+      <p>貓咪走路或從高處跳下時幾乎沒有聲音，和人或狗的腳步聲很不一樣。查資料後發現，除了收起爪子、控制步態與關節緩衝之外，貓掌底部厚實的「肉球（足墊）」也扮演了緩衝的角色。</p>
+      <p>市售的防撞墊或椅腳靜音墊大多是「一整片平坦」的形狀，貓掌卻是「1 個大掌墊＋4 個小趾墊」分散排列。我們想知道：<strong>在材質、厚度與總面積完全相同時，分散排列的形狀是否比整片形狀更能減少撞擊的聲音與震動？</strong></p>
+      <p>我們也找到一個可能的解釋：橡膠類材料受壓時會往側面鼓出去。整片墊子只有外圈能鼓出，拆成小塊後「側面」變多，每一塊都能往旁邊變形，可能因此比較軟、比較能緩衝。工程上用「形狀因子」描述這件事，所以我們不只要比較「哪種形狀最好」，還要找出<strong>「周長（側面積）越大，效果是否越好」</strong>的規律，最後把結果應用在教室椅腳的降噪上。</p>
+    </section>
+
+    <section id="s2">
+      <h2>二、研究目的與研究假設</h2>
+      <h3>研究目的</h3>
+      <ol>
+        <li><strong>生物原型觀察</strong>：拍攝貓咪自然行走，量出掌墊與趾墊的面積比例和間距，做為「仿貓掌墊」的設計依據。</li>
+        <li><strong>形狀對照實驗</strong>：比較 5 種形狀（無墊、整片圓形、仿貓掌、點陣、環狀）撞擊時的音量、震動、反彈高度與壓縮時間。</li>
+        <li><strong>找出規律</strong>：計算每種形狀的「總周長」，檢驗周長和減震效果之間的關係。</li>
+        <li><strong>間距實驗</strong>：固定仿貓掌形狀，只改變趾墊與掌墊的距離，找出效果最好的間距。</li>
+        <li><strong>生活應用</strong>：把表現最好的結構做成教室椅腳套，實際測量拖拉椅子時的降噪效果。</li>
+      </ol>
+      <h3>研究假設</h3>
+      <ul>
+        <li>假設一：有墊子的各組，音量和震動都比無墊組小。</li>
+        <li>假設二：總面積相同時，<strong>總周長越長</strong>的墊子，撞擊音量與震動越小、壓縮時間越長、反彈越低。</li>
+        <li>假設三：落下高度增加時，周長很長（很軟）的墊子可能會被「壓到底」，效果反而變差；整片型在高處可能較穩定。</li>
+        <li>假設四：仿貓掌型不一定是減震最好的，但可能在「減震」與「穩定不晃」之間取得平衡。</li>
+      </ul>
+    </section>
+
+    <section id="s3">
+      <h2>三、文獻與前人研究</h2>
+      <p>這一段要在第一階段完成：查出前人做過什麼，並在說明書中寫出「我們的作品和他們有什麼不同」。勾選後會記在這台電腦的瀏覽器裡。</p>
+      <ul class="checklist" data-store="lit">
+        <li><label><input type="checkbox"><span>到「臺灣科展群」與「中小學科展作品資料庫」搜尋關鍵字：肉球、貓掌、足墊、仿生、減震、靜音墊、矽膠 緩衝</span></label></li>
+        <li><label><input type="checkbox"><span>列出 3～5 件最相關的前人作品：題目、年份、做了什麼、和本作品的差異</span></label></li>
+        <li><label><input type="checkbox"><span>查科普資料：貓的足墊構造（脂肪、膠原纖維）、貓的步態與著地方式</span></label></li>
+        <li><label><input type="checkbox"><span>查「形狀因子」與橡膠減震墊的簡易說明（可請指導老師協助解讀）</span></label></li>
+        <li><label><input type="checkbox"><span>查分貝的意義：分貝是對數單位，每增加約 10 dB，人耳覺得大聲約一倍</span></label></li>
+      </ul>
+      <p>預期的差異點：前人多半比較「材質」，本作品固定材質、只改「形狀與排列」，並用「周長」找出規律。這一點要等查完資料才能確認。</p>
+    </section>
+
+    <section id="s4">
+      <h2>四、實驗設計與變因控制</h2>
+      <p>墊子貼在落錘底部（模擬腳掌），落錘沿透明導管垂直落下，撞擊同一塊木板。共做三個實驗。</p>
+      <h3>實驗一：形狀比較（主實驗）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>變因類別</th><th>設定</th></tr></thead>
+          <tbody>
+            <tr><td>控制變因</td><td>雙劑型翻模矽膠（同一批調配）、厚度 1.0 cm（每片實際量測並記錄）、總接觸面積 20 cm²、落錘重量（預實驗決定）、同一塊木板、同一撞擊點、手機位置與距離、環境噪音</td></tr>
+            <tr><td>操縱變因</td><td>墊子形狀：5 組（見下表）</td></tr>
+            <tr><td>應變變因</td><td>撞擊音量峰值、聲音持續時間、地板震動值、反彈高度、壓縮時間（詳見第五節）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>組別</th><th>形狀說明</th><th>總周長（估算）</th><th>預測緩衝效果</th></tr></thead>
+          <tbody>
+            <tr><td>A 無墊組（對照組）</td><td>落錘直接撞擊木板</td><td class="num">0</td><td>最差</td></tr>
+            <tr><td>B 整片圓形組</td><td>1 個圓，20 cm²</td><td class="num">約 15.9 cm</td><td>較差</td></tr>
+            <tr><td>C 環狀中空組</td><td>甜甜圈形，內徑 3 cm，總面積 20 cm²</td><td class="num">約 27.9 cm</td><td>中等</td></tr>
+            <tr class="hl"><td>D 仿貓掌組</td><td>1 個大掌墊＋4 個小趾墊，比例依目的一的實測結果</td><td class="num">約 33.6 cm</td><td>中上</td></tr>
+            <tr><td>E 均分點陣組</td><td>5 塊或 9 塊相同方塊</td><td class="num">5 塊約 40 cm<br>9 塊約 53.7 cm</td><td>最好（待驗證）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>周長以「大掌墊 10 cm²＋4 個趾墊各 2.5 cm²，皆為圓形」估算，實際數值以完成的樣品量測為準。<strong>每種形狀至少翻模 3 個樣品</strong>，避免剛好有一個做壞而影響結果。</p>
+      <h3>實驗二：落下高度</h3>
+      <p>選 B、D、E 三組，分別從 10、15、20 cm 落下，觀察「高度越高時，哪種形狀比較不會被壓到底」，用來檢驗假設三。</p>
+      <h3>實驗三：肉球間距</h3>
+      <p>固定 D 組的形狀與面積，只改變趾墊和掌墊的距離（例如 0.3、0.6、1.0、1.5 cm），找出效果最好的間距。這是本作品最有原創性的實驗。</p>
+      <h3>應用實測</h3>
+      <p>把表現最好的結構做成 4 個椅腳套，在教室中以固定方式拖拉椅子、從固定高度放下椅子，和「無套」及「市售整片型椅腳墊」比較音量。</p>
+    </section>
+
+    <section id="s5">
+      <h2>五、量測方法與數據處理</h2>
+      <p>聲音和震動都用兩種方法交叉確認，減少手機 App 的誤差。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>指標</th><th>工具</th><th>做法與注意事項</th></tr></thead>
+          <tbody>
+            <tr><td>撞擊音量峰值</td><td>手機錄音＋Audacity（免費）</td><td>手機固定在距撞擊點 30 cm 處，錄下每次撞擊，在波形上讀出最高點。分貝計 App 只當輔助</td></tr>
+            <tr><td>聲音持續時間</td><td>Audacity 波形</td><td>量波形從峰值到回到背景噪音的時間</td></tr>
+            <tr><td>地板震動值</td><td>Phyphox 加速度計</td><td>手機平放在木板上固定位置，記錄最大加速度（m/s²）</td></tr>
+            <tr><td>反彈高度</td><td>慢動作影片＋背景刻度尺</td><td>彈得越低，代表墊子吸收的能量越多</td></tr>
+            <tr><td>壓縮時間</td><td>手機慢動作 240fps</td><td>數「接觸到彈起」共幾格，每格約 0.004 秒；時間越長，撞擊力越小</td></tr>
+            <tr><td>形變空間</td><td>印泥壓印＋方格紙</td><td>比較「靜置時印痕面積」與「撞擊時印痕面積」，算出擴張率（%）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>數據處理</strong></p>
+      <ul>
+        <li>每組重複 10 次，列出平均值、最大值、最小值，圖上畫出誤差範圍。</li>
+        <li>3 個樣品各測一輪，比較樣品之間的差異是否小於形狀之間的差異。</li>
+        <li>畫「總周長（橫軸）－音量峰值（縱軸）」散佈圖，觀察是否有規律。</li>
+        <li>每天實驗前先錄 10 秒背景噪音，記錄在實驗日誌。</li>
+      </ul>
+    </section>
+
+    <section id="s6">
+      <h2>六、預期進度規劃</h2>
+      <figure>
+        <div id="fig-plan"></div>
+        <figcaption>進度規劃・4 個階段，現在～117 年 4 月</figcaption>
+      </figure>
+      <p>翻模失敗率通常比想像中高，第一階段就要開始練習。校內初選、市賽報名與複審的實際日期，請以當年度學校與新北市科展簡章公告為準。</p>
+    </section>
+
+    <section id="s7">
+      <h2>七、研究限制與預期討論</h2>
+      <p><strong>研究限制</strong></p>
+      <ul>
+        <li>真實貓咪走路安靜，還和肉球內的脂肪組織、腿部關節緩衝與步態有關。本研究<strong>只探討「形狀與排列」</strong>這一個因素。</li>
+        <li>矽膠的軟硬度和真實肉球不同，研究結果代表「形狀的影響」，不代表真實貓掌的完整表現。</li>
+        <li>手機麥克風與感測器不是專業儀器，因此重視「各組之間的比較」，不強調數值的絕對大小。</li>
+      </ul>
+      <p><strong>預期討論</strong></p>
+      <ul>
+        <li>如果點陣組比仿貓掌組更好，要討論貓掌排列可能同時兼顧抓地力、穩定與感覺功能，而不只是減震。</li>
+        <li>如果高處落下時軟的墊子被壓到底，要討論「軟」與「撐得住」之間的平衡，並連結到椅腳套該怎麼設計。</li>
+        <li>如果環狀組表現特別，可以延伸探討中間空氣能不能排出的影響（列為延伸研究）。</li>
+      </ul>
+    </section>
+
+    <section id="s8">
+      <h2>八、給指導老師與招募隊友的說明</h2>
+      <p><strong>致指導老師</strong>：本實驗的器材（翻模矽膠、木板、透明導管、手機、Audacity、Phyphox）都安全、低成本，在教室或家中就能操作。動物觀察只拍攝貓咪自然行走，不強迫貓咪踩印泥或做任何動作，符合科展動物倫理規範。我們特別希望老師協助兩件事：解讀「形狀因子」的概念，以及檢查數據的誤差與圖表。</p>
+      <p><strong>致未來隊友</strong>：這個題目結合了貓咪觀察、矽膠翻模手作和慢動作影片！特別歡迎以下夥伴：</p>
+      <ul>
+        <li>喜歡動手做模型、翻模</li>
+        <li>喜歡拍照、拍影片</li>
+        <li>擅長畫圖、用電腦整理數據</li>
+      </ul>
+    </section>
+
+    <section id="s9">
+      <h2>九、材料與器材</h2>
+      <p>材料大多在文具店、五金行、手作材料行或網購就買得到，總花費約 NT$1,000～2,000（約略估計，依實際購買為準）。比較難的不是「買」，而是「做得一致」：翻模厚度、落錘導軌和找到可以拍攝的貓咪。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>材料／器材</th><th>數量</th><th>用途</th><th>哪裡取得</th><th>取得難度</th></tr></thead>
+          <tbody>
+            <tr><td>雙劑型（AB）翻模矽膠，硬度約 20～30A</td><td>1～1.5 kg</td><td>製作所有墊子樣品</td><td>手作材料行、網購</td><td>容易</td></tr>
+            <tr><td>珍珠板，厚 10 mm</td><td>3～4 張</td><td>割出形狀做成模具，厚度剛好 1 cm</td><td>文具店、書局</td><td>容易</td></tr>
+            <tr><td>透明壓克力板或塑膠墊板</td><td>2 片</td><td>模具底板，方便脫模</td><td>文具店、五金行</td><td>容易</td></tr>
+            <tr><td>凡士林或脫模劑、免洗杯、攪拌棒、手套</td><td>各 1 份</td><td>翻模用</td><td>藥局、超市、手作材料行</td><td>容易</td></tr>
+            <tr><td>夾板或實木板，約 30×30 cm、厚 1.5 cm 以上</td><td>2 塊</td><td>撞擊用的「地板」、測試台底座</td><td>五金行、木材行（可請店家裁切）</td><td>容易</td></tr>
+            <tr><td>圓木棒，約 60 cm</td><td>4 根</td><td>落錘導軌</td><td>五金行、手作材料行</td><td>容易</td></tr>
+            <tr><td>小木塊或塑膠盒，約 8×8 cm 底面</td><td>1 個</td><td>落錘本體，裡面放硬幣或砝碼調整重量</td><td>五金行、生活百貨</td><td>容易</td></tr>
+            <tr><td>廚房電子秤（精度 1 g）</td><td>1 台</td><td>秤落錘與樣品重量</td><td>家裡、生活百貨</td><td>容易</td></tr>
+            <tr><td>直尺、捲尺、游標卡尺（可選）</td><td>各 1</td><td>量高度、量樣品厚度</td><td>文具店、學校</td><td>容易</td></tr>
+            <tr><td>手機 2 支（含慢動作 240fps）</td><td>2</td><td>一支錄音、一支拍慢動作</td><td>家人的手機</td><td>中等（需確認有 240fps）</td></tr>
+            <tr><td>Phyphox、Audacity</td><td>免費</td><td>測震動、看聲音波形</td><td>App 商店、官網</td><td>容易</td></tr>
+            <tr><td>印泥、方格紙</td><td>各 1</td><td>壓痕實驗</td><td>文具店</td><td>容易</td></tr>
+            <tr><td>可以拍攝的貓咪</td><td>1～2 隻</td><td>目的一觀察</td><td>自家、親友、經同意的貓咖啡廳</td><td>中等</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">安全提醒：翻模矽膠要在通風處操作、戴手套，並由大人陪同。不要讓矽膠沾到眼睛或吞食。如果學校有 3D 印表機（自造教育中心），也可以用 3D 列印做模具，形狀會更精準。</p>
+    </section>
+
+    <section id="s10">
+      <h2>十、樣品與測試台製作步驟</h2>
+      <p>先做好「一模一樣」的樣品和測試台，後面的數據才有意義。</p>
+
+      <h3>步驟 A：觀察貓掌（目的一）</h3>
+      <ol>
+        <li>在貓咪常走的地板旁放一支尺當比例尺，用手機慢動作拍攝貓咪自然行走與跳下。</li>
+        <li>趁貓咪放鬆躺下時，對著肉球拍照（照片裡也放一支尺）。不強迫、不硬拉腳掌。</li>
+        <li>把照片印在方格紙上，數格子算出掌墊與 4 個趾墊的面積，量出它們之間的距離。</li>
+        <li>至少量 2 隻貓、前腳後腳各一次，算出「掌墊面積：趾墊面積」的平均比例。</li>
+        <li>把比例等比例放大，讓總面積等於 20 cm²，就是 D 組仿貓掌墊的尺寸。</li>
+      </ol>
+
+      <h3>步驟 B：繪製形狀與製作模具</h3>
+      <figure>
+        <div id="fig-shapes"></div>
+        <figcaption>草圖一・五種墊子俯視圖</figcaption>
+      </figure>
+      <p>從 B 到 E，面積不變，周長越來越長；這就是本研究要檢驗的規律。</p>
+      <ol>
+        <li>依草圖一的尺寸，在方格紙上畫出形狀並剪下當版型。</li>
+        <li>版型貼在 10 mm 珍珠板上，請大人用美工刀垂直切出「洞」，洞的形狀就是墊子的形狀。</li>
+        <li>把珍珠板用雙面膠貼在壓克力底板上，洞的內壁與底板塗一層薄薄的凡士林。</li>
+      </ol>
+
+      <h3>步驟 C：翻模做樣品</h3>
+      <figure>
+        <div id="fig-mold"></div>
+        <figcaption>草圖二・珍珠板翻模剖面圖</figcaption>
+      </figure>
+      <ol>
+        <li>依矽膠說明書的比例，用電子秤秤出 A 劑與 B 劑，慢慢攪拌 2～3 分鐘（太快會有氣泡）。</li>
+        <li>從洞的一角慢慢倒入，讓矽膠自己流滿，比珍珠板高一點點。</li>
+        <li>用直尺貼著珍珠板表面刮平，這樣每個樣品都剛好 1 cm 厚。</li>
+        <li>依說明書等待凝固（通常數小時到一天），再輕輕脫模。</li>
+        <li>每個樣品編號（例如 D-1、D-2、D-3），量厚度與重量並記錄。重量差超過 5% 的樣品重做。</li>
+        <li><strong>所有正式樣品盡量用同一罐矽膠、同一天做完</strong>，避免軟硬度不同。</li>
+      </ol>
+
+      <h3>步驟 D：製作落錘測試台</h3>
+      <figure>
+        <div id="fig-rig"></div>
+        <figcaption>草圖三・落錘測試台側視圖</figcaption>
+      </figure>
+      <ol>
+        <li>在底座木板四角鑽孔，插入 4 根圓木棒當導軌，間距比落錘大 2～3 mm，讓落錘能順順滑下。</li>
+        <li>導軌頂端用一塊木框固定，在木棒上畫出 10、15、20 cm 的高度線（從墊子底部算起）。</li>
+        <li>落錘底面貼一層薄的雙面膠，用來黏墊子；每組都用同一種膠帶。</li>
+        <li>落錘加上墊子後的總重量要固定（例如 300 g，由預實驗決定）；不同墊子重量若略有差異，就用硬幣補齊。</li>
+        <li>整台測試台放在堅硬的地面上，每次都放在同一個位置（用膠帶在地上做記號）。</li>
+      </ol>
+    </section>
+
+    <section id="s11">
+      <h2>十一、實驗操作步驟與紀錄表</h2>
+      <p>建議 2～3 人分工：一人放落錘、一人管手機、一人記錄。</p>
+      <h3>實驗前準備（每次實驗日）</h3>
+      <ol>
+        <li>關門窗、關風扇，在實驗日誌記下日期、室溫。</li>
+        <li>手機 A（錄音）放在距撞擊點 30 cm 的記號位置，麥克風朝向撞擊點。</li>
+        <li>手機 B（慢動作）放在測試台側面，畫面內要看得到刻度尺。</li>
+        <li>先錄 10 秒「沒有撞擊」的背景噪音。</li>
+      </ol>
+      <h3>實驗一：形狀比較（每一次落下）</h3>
+      <ol>
+        <li>把要測的墊子貼在落錘底部，確認總重量正確。</li>
+        <li>手機 A 開始錄音、手機 B 開始慢動作錄影。</li>
+        <li>記錄員唱名：「D-1，第 3 次」，讓錄音裡有標籤。</li>
+        <li>把落錘底部對齊 15 cm 高度線，放手讓它自由落下，不要推。</li>
+        <li>落錘停住後停止錄音錄影，等待 30 秒再做下一次（讓墊子恢復形狀）。</li>
+        <li>每個樣品測 10 次後換下一個。<strong>五組的順序要輪替</strong>（例如今天 A→E、明天 E→A），避免「後測的比較有經驗」影響結果。</li>
+        <li>回家用 Audacity 打開錄音、用影片播放器一格一格看慢動作，把數字填進紀錄表。</li>
+      </ol>
+      <h3>實驗二、三與壓痕實驗</h3>
+      <ul>
+        <li><strong>實驗二</strong>：同上步驟，只把高度改成 10、15、20 cm，測 B、D、E 三組。</li>
+        <li><strong>實驗三</strong>：同上步驟，只測「不同間距」的仿貓掌墊。</li>
+        <li><strong>壓痕</strong>：墊子底部塗印泥，先輕輕放在方格紙上印一次（靜置），再從 15 cm 落在另一張方格紙上印一次（撞擊），數格子比較面積。</li>
+      </ul>
+
+      <h3>線上紀錄表</h3>
+      <p>可以直接在這裡填寫，平均值與壓縮時間會自動計算；資料存在這台電腦的瀏覽器裡，按「匯出 CSV」可以用 Excel 或 Google 試算表打開。</p>
+      <div class="sheet-controls no-print">
+        <label>樣品編號<input id="sheet-sample" value="D-1"></label>
+        <label>高度（cm）<select id="sheet-height"><option>10</option><option selected>15</option><option>20</option></select></label>
+        <button type="button" class="primary" id="sheet-export">匯出 CSV</button>
+        <button type="button" id="sheet-clear">清除此樣品</button>
+      </div>
+      <div class="table-wrap">
+        <table class="sheet" id="sheet">
+          <thead>
+            <tr><th>次數</th><th>音量峰值（dB）</th><th>聲音持續時間（秒）</th><th>最大加速度（m/s²）</th><th>反彈高度（cm）</th><th>接觸格數（240fps）</th><th>壓縮時間（秒）</th><th>備註</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p>壓縮時間（秒）＝接觸格數 ÷ 240。</p>
+    </section>
+
+    <section id="appendix">
+      <h2>附錄：修訂對照表</h2>
+      <p>給指導老師快速看出這版改了什麼、為什麼改。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>項目</th><th>原版</th><th>修訂版</th><th>修改原因</th></tr></thead>
+          <tbody>
+            <tr><td>研究問題</td><td>仿貓掌是否比整片好</td><td>加上「周長越大、效果是否越好」的規律</td><td>從「比較」升級為「解釋原因」</td></tr>
+            <tr><td>研究假設</td><td>沒有</td><td>新增 4 個假設</td><td>讓實驗有明確要驗證的目標</td></tr>
+            <tr><td>前人研究</td><td>沒有</td><td>新增待查清單</td><td>確認原創性，避免題目重複</td></tr>
+            <tr><td>仿貓掌比例</td><td>先假設 10＋4×2.5 cm²</td><td>依目的一的實測結果放大</td><td>讓觀察和實驗串在一起</td></tr>
+            <tr><td>實驗數量</td><td>形狀比較＋間距（進階）</td><td>形狀、落下高度、間距三個實驗</td><td>可以畫折線圖看趨勢</td></tr>
+            <tr><td>樣品數</td><td>每種 1 個</td><td>每種至少 3 個</td><td>排除樣品本身的差異</td></tr>
+            <tr><td>音量量測</td><td>分貝計 App</td><td>錄音＋Audacity 波形</td><td>App 容易漏抓短暫撞擊聲</td></tr>
+            <tr><td>新增指標</td><td>沒有</td><td>反彈高度、壓縮時間、聲音持續時間</td><td>簡單可靠，可互相印證</td></tr>
+            <tr><td>「排氣效果」</td><td>主要目的</td><td>改為延伸研究</td><td>國小器材難以證明</td></tr>
+            <tr><td>壓痕擴張率</td><td>定義不清楚</td><td>靜置印痕對比撞擊印痕</td><td>讓量測可以重複</td></tr>
+            <tr><td>研究限制</td><td>沒有</td><td>新增</td><td>主動說明範圍，展現科學態度</td></tr>
+            <tr><td>科別</td><td>物理／生活與應用科學（二）</td><td>以物理科為主</td><td>核心是力學與聲學</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>新北市中小學科學展覽會（國小組）研究構想企劃書・修訂版｜草圖為示意，實際尺寸以樣品量測為準</footer>
+
+<script>
+/* ---------- 草圖（SVG） ---------- */
+const C = { edge: '#a3a39a', grid: '#e3e3dd', accent: '#2f6fdb', ink: '#1f2328', quiet: '#5f6670', tint: '#f6f7f9' };
+
+function txt(x, y, s, o = {}) {
+  const size = o.size || 13, weight = o.weight || 400, fill = o.fill || C.ink, anchor = o.anchor || 'start';
+  return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${s}</text>`;
+}
+function svg(w, h, label, body, markerId) {
+  const defs = markerId
+    ? `<defs><marker id="${markerId}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.edge}"/></marker></defs>`
+    : '';
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" font-family="inherit">${defs}${body}</svg>`;
+}
+
+function planSVG() {
+  const phases = [
+    { y: 56,  name: '第一階段：籌備與觀察', time: '現在～116 年 6 月', grade: '四年級',
+      tasks: ['確認隊友與指導老師，查前人研究與科普資料', '拍攝貓咪自然行走，量掌墊與趾墊的比例和間距', '練習矽膠翻模，做出第一批試做樣品'] },
+    { y: 172, name: '第二階段：預實驗與修正', time: '116 年 7～8 月', grade: '升五年級暑假',
+      tasks: ['製作落錘測試台（透明導管、固定木板與撞擊點）', '預實驗：決定落錘重量與手機位置，練習 Audacity', '每種形狀翻模 3 個正式樣品，量好厚度並記錄'] },
+    { y: 288, name: '第三階段：正式實驗', time: '116 年 9～12 月', grade: '五年級上學期',
+      tasks: ['實驗一：5 種形狀，每組各測 10 次', '實驗二：三種落下高度；實驗三：肉球間距', '椅腳套應用實測，整理數據並畫統計圖'] },
+    { y: 404, name: '第四階段：撰寫與參賽', time: '117 年 1～4 月', grade: '五年級寒假～下學期', main: true,
+      tasks: ['寒假完成《作品說明書》與圖表排版', '校內初選與市賽報名（日期依學校公告）', '製作展示海報，練習口頭發表與現場示範'] },
+  ];
+  const bh = 92;
+  let b = txt(24, 34, '四個階段，117 年春天參加市賽', { size: 15, weight: 600 });
+  phases.forEach((p, i) => {
+    if (i < phases.length - 1) b += `<path d="M130 ${p.y + bh}V${p.y + bh + 22}" fill="none" stroke="${C.edge}" stroke-width="1.25" marker-end="url(#plan-arrow)"/>`;
+    b += `<rect x="24" y="${p.y}" width="712" height="${bh}" rx="8" fill="${p.main ? C.accent : 'none'}" fill-opacity="${p.main ? 0.1 : 1}" stroke="${p.main ? C.accent : C.edge}" stroke-width="${p.main ? 2 : 1.25}"/>`;
+    b += `<line x1="236" y1="${p.y + 14}" x2="236" y2="${p.y + bh - 14}" stroke="${C.grid}"/>`;
+    b += txt(40, p.y + 30, p.name, { size: 14, weight: 600 });
+    b += txt(40, p.y + 54, p.time, { fill: C.quiet });
+    b += txt(40, p.y + 74, p.grade, { fill: C.quiet });
+    p.tasks.forEach((t, j) => { b += txt(252, p.y + 28 + j * 24, t); });
+  });
+  return svg(760, 520, '四個階段，117 年春天參加市賽', b, 'plan-arrow');
+}
+
+function shapesSVG() {
+  const s = 18, cy = 150;
+  const padStyle = `fill="${C.edge}" fill-opacity="0.14" stroke="${C.edge}" stroke-width="1.25"`;
+  const catStyle = `fill="${C.accent}" fill-opacity="0.16" stroke="${C.accent}" stroke-width="2"`;
+  const circ = (x, y, r, st) => `<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`;
+  const sq = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="2" ${padStyle}/>`;
+  const label = (x, name, size, perim) =>
+    txt(x, 246, name, { weight: 600, anchor: 'middle' }) +
+    txt(x, 264, size, { size: 11.5, fill: C.quiet, anchor: 'middle' }) +
+    txt(x, 282, perim, { size: 11.5, anchor: 'middle' });
+
+  let b = txt(24, 34, '五種墊子總面積都是 20 cm²，只有形狀與周長不同', { size: 15, weight: 600 });
+  b += txt(24, 56, '俯視圖，依比例繪製；厚度皆為 1 cm', { size: 11.5, fill: C.quiet });
+  // B
+  b += circ(95, cy, 2.523 * s, padStyle) + label(95, 'B 整片圓形', '直徑約 5.0 cm', '周長約 15.9 cm');
+  // C
+  const R = 2.935 * s, r = 1.5 * s, cx = 237;
+  b += `<path d="M${cx - R} ${cy}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0Z M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z" fill-rule="evenodd" ${padStyle}/>`;
+  b += label(cx, 'C 環狀中空', '外徑 5.9／內徑 3.0 cm', '周長約 27.9 cm');
+  // D
+  b += circ(379, 168.8, 1.784 * s, catStyle);
+  [[329.6, 140.25], [359.5, 115.1], [398.5, 115.1], [428.4, 140.25]].forEach(([x, y]) => { b += circ(x, y, 0.892 * s, catStyle); });
+  b += label(379, 'D 仿貓掌', '掌墊 10＋趾墊 2.5×4 cm²', '周長約 33.6 cm');
+  // E5
+  [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]].forEach(([a, c]) => { b += sq(521 + a * 2.4 * s - s, cy + c * 2.4 * s - s, 2 * s); });
+  b += label(521, 'E 點陣（5 塊）', '每塊 2×2 cm，間隔 0.4 cm', '周長約 40 cm');
+  // E9
+  for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) b += sq(663 + a * 1.89 * s - 0.745 * s, cy + c * 1.89 * s - 0.745 * s, 1.49 * s);
+  b += label(663, 'E 點陣（9 塊）', '每塊約 1.5×1.5 cm', '周長約 53.7 cm');
+  // scale + note
+  b += `<path d="M24 312v6h${s}v-6" fill="none" stroke="${C.edge}" stroke-width="1.25"/>`;
+  b += txt(30 + s, 318, '1 cm', { size: 11.5, fill: C.quiet });
+  b += txt(110, 318, 'A 無墊組不需製作。D 組以圓形簡化，實際形狀與比例依貓掌觀察結果修改。', { size: 11.5, fill: C.quiet });
+  return svg(760, 340, '五種墊子總面積都是 20 cm²，只有形狀與周長不同', b);
+}
+
+function moldSVG() {
+  const foam = (x, w) => `<rect x="${x}" y="100" width="${w}" height="50" fill="${C.edge}" fill-opacity="0.08" stroke="${C.edge}" stroke-width="1.25"/>`;
+  const sil = x => `<rect x="${x}" y="100" width="80" height="50" fill="${C.accent}" fill-opacity="0.2" stroke="${C.accent}" stroke-width="1.5"/>`;
+  let b = txt(24, 30, '珍珠板的厚度決定墊子厚度，刮平後每片都是 1 cm', { size: 15, weight: 600 });
+  b += txt(24, 50, '翻模剖面示意圖（從側面看）', { size: 11.5, fill: C.quiet });
+  b += `<path d="M200 70H320" fill="none" stroke="${C.edge}" stroke-width="1.25" marker-end="url(#mold-arrow)"/>`;
+  b += `<rect x="30" y="82" width="500" height="12" rx="2" fill="none" stroke="${C.edge}" stroke-width="1.25"/><path d="M530 88H544" stroke="${C.edge}"/>`;
+  b += txt(550, 92, '直尺貼著表面刮平');
+  b += foam(40, 120) + foam(240, 80) + foam(400, 120);
+  b += `<path d="M520 125H544" stroke="${C.edge}"/>`;
+  b += txt(550, 122, '珍珠板 10 mm') + txt(550, 140, '切出墊子形狀的洞', { size: 11.5, fill: C.quiet });
+  b += sil(160) + sil(320);
+  b += txt(200, 130, '矽膠', { weight: 600, anchor: 'middle' }) + txt(360, 130, '矽膠', { weight: 600, anchor: 'middle' });
+  b += `<rect x="30" y="150" width="500" height="14" fill="none" stroke="${C.edge}" stroke-width="1.25"/><path d="M530 157H544" stroke="${C.edge}"/>`;
+  b += txt(550, 166, '壓克力底板') + txt(550, 184, '洞的內壁與底板先塗凡士林', { size: 11.5, fill: C.quiet });
+  return svg(760, 200, '珍珠板的厚度決定墊子厚度，刮平後每片都是 1 cm', b, 'mold-arrow');
+}
+
+function rigSVG() {
+  const lead = (x, y) => `<path d="M${x} ${y}H466" fill="none" stroke="${C.edge}" stroke-width="1"/>`;
+  const tick = y => `<path d="M364 ${y}H380" stroke="${C.edge}" stroke-width="1.25"/>`;
+  const padR = x => `<rect x="${x}" y="242" width="33" height="12" fill="${C.accent}" fill-opacity="0.2" stroke="${C.accent}" stroke-width="1.5"/>`;
+  let b = txt(24, 30, '落錘沿 4 根導軌垂直落下，每次高度都一樣', { size: 15, weight: 600 });
+  b += txt(24, 50, '測試台側視示意圖（未依比例）', { size: 11.5, fill: C.quiet });
+  b += `<path d="M24 426H736" stroke="${C.edge}" stroke-width="1"/>`;
+  // 頂框
+  b += `<rect x="180" y="70" width="200" height="12" rx="2" fill="none" stroke="${C.edge}" stroke-width="1.25"/>` + lead(380, 76) + txt(472, 80, '頂框：固定 4 根導軌');
+  // 導軌
+  b += `<rect x="190" y="82" width="6" height="322" fill="none" stroke="${C.edge}" stroke-width="1.25"/><rect x="364" y="82" width="6" height="322" fill="none" stroke="${C.edge}" stroke-width="1.25"/>`;
+  b += lead(370, 130) + txt(472, 134, '圓木棒導軌（共 4 根）');
+  // 落錘
+  b += `<rect x="204" y="172" width="152" height="70" rx="4" fill="none" stroke="${C.edge}" stroke-width="1.5"/>` + lead(356, 200);
+  b += txt(472, 196, '落錘：盒內放硬幣調重量') + txt(472, 214, '總重量固定，例如 300 g', { size: 11.5, fill: C.quiet });
+  // 墊子
+  b += padR(218) + padR(264) + padR(308) + lead(380, 248) + txt(472, 252, '墊子：用雙面膠貼在落錘底部');
+  // 高度線
+  b += tick(204) + tick(254) + tick(304);
+  b += `<path d="M341 254H364" stroke="${C.accent}" stroke-width="1.25" stroke-dasharray="3 3"/>` + lead(380, 304);
+  b += txt(472, 300, '高度線：10／15／20 cm') + txt(472, 318, '從墊子底部量到木板表面', { size: 11.5, fill: C.quiet });
+  // 木板
+  b += `<rect x="140" y="404" width="290" height="22" fill="${C.edge}" fill-opacity="0.08" stroke="${C.edge}" stroke-width="1.25"/>` + lead(430, 408);
+  b += txt(472, 400, '木板（撞擊面）') + txt(472, 418, '放在硬地面，位置做記號', { size: 11.5, fill: C.quiet });
+  // 手機
+  b += `<rect x="60" y="230" width="16" height="80" rx="3" fill="none" stroke="${C.edge}" stroke-width="1.25"/>`;
+  b += txt(68, 332, '手機 B', { anchor: 'middle' }) + txt(68, 350, '慢動作錄影', { size: 11.5, fill: C.quiet, anchor: 'middle' });
+  b += `<rect x="40" y="418" width="70" height="8" rx="2" fill="none" stroke="${C.edge}" stroke-width="1.25"/>`;
+  b += txt(24, 448, '手機 A：錄音') + txt(24, 464, '距撞擊點 30 cm', { size: 11.5, fill: C.quiet });
+  return svg(760, 470, '落錘沿 4 根導軌垂直落下，每次高度都一樣', b);
+}
+
+document.getElementById('fig-plan').innerHTML = planSVG();
+document.getElementById('fig-shapes').innerHTML = shapesSVG();
+document.getElementById('fig-mold').innerHTML = moldSVG();
+document.getElementById('fig-rig').innerHTML = rigSVG();
+
+/* ---------- 前人研究勾選清單（存在瀏覽器） ---------- */
+document.querySelectorAll('.checklist[data-store]').forEach(list => {
+  const key = 'sciencefair-' + list.dataset.store;
+  const boxes = [...list.querySelectorAll('input[type=checkbox]')];
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+  boxes.forEach((b, i) => {
+    b.checked = !!saved[i];
+    b.addEventListener('change', () => localStorage.setItem(key, JSON.stringify(boxes.map(x => x.checked))));
+  });
+});
+
+/* ---------- 線上紀錄表 ---------- */
+(function () {
+  const FIELDS = ['db', 'dur', 'acc', 'bounce', 'frames'];
+  const tbody = document.querySelector('#sheet tbody');
+  const sampleEl = document.getElementById('sheet-sample');
+  const heightEl = document.getElementById('sheet-height');
+  const storeKey = () => `sciencefair-sheet-${sampleEl.value.trim() || '未命名'}-${heightEl.value}`;
+
+  for (let i = 1; i <= 10; i++) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i}</td>` +
+      FIELDS.map(f => `<td><input inputmode="decimal" data-f="${f}" aria-label="第 ${i} 次 ${f}"></td>`).join('') +
+      `<td class="calc" data-calc="time"></td><td><input class="memo" data-f="memo" aria-label="第 ${i} 次備註"></td>`;
+    tbody.appendChild(tr);
+  }
+  const avg = document.createElement('tr');
+  avg.className = 'avg';
+  avg.innerHTML = '<td>平均</td>' + FIELDS.map(f => `<td class="calc" data-avg="${f}"></td>`).join('') + '<td class="calc" data-avg="time"></td><td></td>';
+  tbody.appendChild(avg);
+
+  const rows = () => [...tbody.querySelectorAll('tr:not(.avg)')];
+  const num = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
+  const fmt = (n, d = 2) => n === null ? '' : (Math.round(n * 10 ** d) / 10 ** d).toString();
+
+  function recalc() {
+    const cols = { db: [], dur: [], acc: [], bounce: [], frames: [], time: [] };
+    rows().forEach(tr => {
+      FIELDS.forEach(f => { const n = num(tr.querySelector(`[data-f="${f}"]`).value); if (n !== null) cols[f].push(n); });
+      const fr = num(tr.querySelector('[data-f="frames"]').value);
+      const t = fr === null ? null : fr / 240;
+      tr.querySelector('[data-calc="time"]').textContent = fmt(t, 4);
+      if (t !== null) cols.time.push(t);
+    });
+    Object.keys(cols).forEach(k => {
+      const a = cols[k];
+      avg.querySelector(`[data-avg="${k}"]`).textContent = a.length ? fmt(a.reduce((x, y) => x + y, 0) / a.length, k === 'time' ? 4 : 2) : '';
+    });
+  }
+  function save() {
+    const data = rows().map(tr => Object.fromEntries([...FIELDS, 'memo'].map(f => [f, tr.querySelector(`[data-f="${f}"]`).value])));
+    localStorage.setItem(storeKey(), JSON.stringify(data));
+  }
+  function load() {
+    let data = [];
+    try { data = JSON.parse(localStorage.getItem(storeKey()) || '[]'); } catch (e) {}
+    rows().forEach((tr, i) => [...FIELDS, 'memo'].forEach(f => { tr.querySelector(`[data-f="${f}"]`).value = (data[i] && data[i][f]) || ''; }));
+    recalc();
+  }
+  tbody.addEventListener('input', () => { recalc(); save(); });
+  sampleEl.addEventListener('change', load);
+  heightEl.addEventListener('change', load);
+
+  document.getElementById('sheet-clear').addEventListener('click', () => {
+    if (!confirm(`確定要清除「${sampleEl.value}／${heightEl.value} cm」的紀錄嗎？`)) return;
+    localStorage.removeItem(storeKey());
+    load();
+  });
+
+  document.getElementById('sheet-export').addEventListener('click', () => {
+    const head = ['樣品編號', '高度(cm)', '次數', '音量峰值(dB)', '聲音持續時間(秒)', '最大加速度(m/s²)', '反彈高度(cm)', '接觸格數(240fps)', '壓縮時間(秒)', '備註'];
+    const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+    const lines = [head.map(esc).join(',')];
+    rows().forEach((tr, i) => {
+      const v = f => tr.querySelector(`[data-f="${f}"]`).value;
+      lines.push([sampleEl.value, heightEl.value, i + 1, v('db'), v('dur'), v('acc'), v('bounce'), v('frames'),
+        tr.querySelector('[data-calc="time"]').textContent, v('memo')].map(esc).join(','));
+    });
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `紀錄表_${sampleEl.value}_${heightEl.value}cm.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  load();
+})();
+
+/* ---------- 目錄高亮 ---------- */
+(function () {
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = map.get(e.target.id);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  map.forEach((_, id) => { const el = document.getElementById(id); if (el) obs.observe(el); });
+})();
+</script>
+</body>
+</html>
