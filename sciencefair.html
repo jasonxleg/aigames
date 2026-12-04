@@ -69,6 +69,10 @@
   figure svg { width: 100%; height: auto; display: block; }
   figcaption { font-size: 13px; color: var(--quiet); margin-top: 6px; }
   .note { background: var(--soft); border-radius: var(--radius); padding: 12px 16px; font-size: 15px; }
+  .purpose { margin: 16px 0 20px; }
+  .purpose-title { font-weight: 700; font-size: 18px; color: var(--accent); margin: 0 0 6px; }
+  .purpose-text { font-weight: 600; margin: 0 0 8px; }
+  .purpose ol { margin: 0; padding-left: 1.4em; }
   .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 var(--radius) var(--radius) 0; }
   .checklist { list-style: none; padding-left: 0; }
   .checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
@@ -134,6 +138,15 @@
       <p class="kicker">新北市中小學科學展覽會（國小組）｜研究構想企劃書・修訂版</p>
       <h1>掌聲不響——探討貓掌「肉球排列形狀」對減震與吸音效果的影響</h1>
       <p class="lead">本作品探討：在材質、厚度、總面積都相同時，墊子的「形狀與排列」如何影響撞擊的聲音和震動，並找出背後的規律。</p>
+      <div class="callout purpose">
+        <p class="purpose-title">本作品宗旨</p>
+        <p class="purpose-text">從貓咪走路幾乎沒有聲音得到靈感，在材質、厚度、總面積都相同的條件下，只改變墊子的「形狀與排列」，看它怎麼影響撞擊的聲音和震動。我們要找出「周長（側面積）越大，減震效果是否越好」這個規律，最後把最好的結構做成教室椅腳套，減少拖拉椅子的噪音。</p>
+        <ol>
+          <li><strong>向大自然學習</strong>：觀察貓掌「1 個大掌墊＋4 個小趾墊」的分散排列，當作設計的靈感。</li>
+          <li><strong>找出原因</strong>：不只比較哪種形狀最好，還要用「總周長」解釋為什麼。</li>
+          <li><strong>用在生活中</strong>：把結果做成教室椅腳的靜音套。</li>
+        </ol>
+      </div>
       <div class="table-wrap">
         <table>
           <tbody>
@@ -283,14 +296,14 @@
 
     <section id="s9">
       <h2>九、材料與器材</h2>
-      <p>材料大多在文具店、五金行、手作材料行或網購就買得到，總花費約 NT$1,000～2,000（約略估計，依實際購買為準）。比較難的不是「買」，而是「做得一致」：翻模厚度、落錘導軌和找到可以拍攝的貓咪。</p>
+      <p>材料大多在文具店、五金行、手作材料行或網購就買得到，總花費約 NT$1,000～2,000（約略估計，依實際購買為準）。比較難的不是「買」，而是「做得一致」：翻模不起氣泡、脫模不破損、落錘導軌和找到可以拍攝的貓咪。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>材料／器材</th><th>數量</th><th>用途</th><th>哪裡取得</th><th>取得難度</th></tr></thead>
           <tbody>
             <tr><td>雙劑型（AB）翻模矽膠，硬度約 20～30A</td><td>1～1.5 kg</td><td>製作所有墊子樣品</td><td>手作材料行、網購</td><td>容易</td></tr>
-            <tr><td>珍珠板，厚 10 mm</td><td>3～4 張</td><td>割出形狀做成模具，厚度剛好 1 cm</td><td>文具店、書局</td><td>容易</td></tr>
-            <tr><td>透明壓克力板或塑膠墊板</td><td>2 片</td><td>模具底板，方便脫模</td><td>文具店、五金行</td><td>容易</td></tr>
+            <tr><td>3D 列印模具（B、C、D、E5、E9 共 5 個），每個 8×8 cm、模穴深 10 mm、底厚 2 mm</td><td>5 個</td><td>翻模模具，模穴深度剛好 1 cm，形狀與尺寸精準</td><td>3D 列印（檔案已完成，可請學校自造教育中心協助列印）</td><td>中等（需有 3D 印表機）</td></tr>
+            <tr><td>定位紙（A4，1:1 列印）</td><td>2 張</td><td>實驗三：把分開翻模的掌墊、趾墊照固定間距黏到落錘上</td><td>自行列印（檔案已完成）</td><td>容易</td></tr>
             <tr><td>凡士林或脫模劑、免洗杯、攪拌棒、手套</td><td>各 1 份</td><td>翻模用</td><td>藥局、超市、手作材料行</td><td>容易</td></tr>
             <tr><td>夾板或實木板，約 30×30 cm、厚 1.5 cm 以上</td><td>2 塊</td><td>撞擊用的「地板」、測試台底座</td><td>五金行、木材行（可請店家裁切）</td><td>容易</td></tr>
             <tr><td>圓木棒，約 60 cm</td><td>4 根</td><td>落錘導軌</td><td>五金行、手作材料行</td><td>容易</td></tr>
@@ -304,7 +317,7 @@
           </tbody>
         </table>
       </div>
-      <p class="note">安全提醒：翻模矽膠要在通風處操作、戴手套，並由大人陪同。不要讓矽膠沾到眼睛或吞食。如果學校有 3D 印表機（自造教育中心），也可以用 3D 列印做模具，形狀會更精準。</p>
+      <p class="note">安全提醒：翻模矽膠要在通風處操作、戴手套，並由大人陪同。不要讓矽膠沾到眼睛或吞食。3D 列印模具取下時注意邊角，避免刮手。</p>
     </section>
 
     <section id="s10">
@@ -327,21 +340,21 @@
       </figure>
       <p>從 B 到 E，面積不變，周長越來越長；這就是本研究要檢驗的規律。</p>
       <ol>
-        <li>依草圖一的尺寸，在方格紙上畫出形狀並剪下當版型。</li>
-        <li>版型貼在 10 mm 珍珠板上，請大人用美工刀垂直切出「洞」，洞的形狀就是墊子的形狀。</li>
-        <li>把珍珠板用雙面膠貼在壓克力底板上，洞的內壁與底板塗一層薄薄的凡士林。</li>
+        <li>依草圖一的尺寸，用電腦 3D 繪圖畫出模具（檔案：貓掌墊模具.solidcraft、全部模具.step，以及各模具的 STL 檔）。</li>
+        <li>用 3D 列印做出 5 個模具（B 整片圓形、C 環狀中空、D 仿貓掌、E 點陣 5 塊、E 點陣 9 塊）。每個模具 8×8 cm，模穴深 10 mm，模穴的形狀就是墊子的形狀。</li>
+        <li>模具底部是一體成形的 2 mm 底板，不需要另外黏底板。翻模前在模穴內壁與底部塗一層薄薄的凡士林或脫模劑。</li>
       </ol>
 
       <h3>步驟 C：翻模做樣品</h3>
       <figure>
         <div id="fig-mold"></div>
-        <figcaption>草圖二・珍珠板翻模剖面圖</figcaption>
+        <figcaption>草圖二・3D 列印模具翻模剖面圖</figcaption>
       </figure>
       <ol>
         <li>依矽膠說明書的比例，用電子秤秤出 A 劑與 B 劑，慢慢攪拌 2～3 分鐘（太快會有氣泡）。</li>
-        <li>從洞的一角慢慢倒入，讓矽膠自己流滿，比珍珠板高一點點。</li>
-        <li>用直尺貼著珍珠板表面刮平，這樣每個樣品都剛好 1 cm 厚。</li>
-        <li>依說明書等待凝固（通常數小時到一天），再輕輕脫模。</li>
+        <li>從洞的一角慢慢倒入，讓矽膠自己流滿，比模具上緣高一點點。</li>
+        <li>用直尺貼著模具上緣刮平，這樣每個樣品都剛好 1 cm 厚。</li>
+        <li>依說明書等待凝固（通常數小時到一天），再輕輕脫模。3D 列印模具比較硬，可以從墊子邊緣用竹籤慢慢撬起，不要硬拉。</li>
         <li>每個樣品編號（例如 D-1、D-2、D-3），量厚度與重量並記錄。重量差超過 5% 的樣品重做。</li>
         <li><strong>所有正式樣品盡量用同一罐矽膠、同一天做完</strong>，避免軟硬度不同。</li>
       </ol>
@@ -383,7 +396,7 @@
       <h3>實驗二、三與壓痕實驗</h3>
       <ul>
         <li><strong>實驗二</strong>：同上步驟，只把高度改成 10、15、20 cm，測 B、D、E 三組。</li>
-        <li><strong>實驗三</strong>：同上步驟，只測「不同間距」的仿貓掌墊。</li>
+        <li><strong>實驗三</strong>：同上步驟，只測「不同間距」的仿貓掌墊。掌墊和趾墊是分開翻模的，換間距時用「定位紙」把墊子照位置黏到落錘上。</li>
         <li><strong>壓痕</strong>：墊子底部塗印泥，先輕輕放在方格紙上印一次（靜置），再從 15 cm 落在另一張方格紙上印一次（撞擊），數格子比較面積。</li>
       </ul>
 
@@ -511,21 +524,20 @@ function shapesSVG() {
 }
 
 function moldSVG() {
-  const foam = (x, w) => `<rect x="${x}" y="100" width="${w}" height="50" fill="${C.edge}" fill-opacity="0.08" stroke="${C.edge}" stroke-width="1.25"/>`;
   const sil = x => `<rect x="${x}" y="100" width="80" height="50" fill="${C.accent}" fill-opacity="0.2" stroke="${C.accent}" stroke-width="1.5"/>`;
-  let b = txt(24, 30, '珍珠板的厚度決定墊子厚度，刮平後每片都是 1 cm', { size: 15, weight: 600 });
+  let b = txt(24, 30, '3D 列印模具的模穴深度決定墊子厚度，刮平後每片都是 1 cm', { size: 15, weight: 600 });
   b += txt(24, 50, '翻模剖面示意圖（從側面看）', { size: 11.5, fill: C.quiet });
   b += `<path d="M200 70H320" fill="none" stroke="${C.edge}" stroke-width="1.25" marker-end="url(#mold-arrow)"/>`;
   b += `<rect x="30" y="82" width="500" height="12" rx="2" fill="none" stroke="${C.edge}" stroke-width="1.25"/><path d="M530 88H544" stroke="${C.edge}"/>`;
-  b += txt(550, 92, '直尺貼著表面刮平');
-  b += foam(40, 120) + foam(240, 80) + foam(400, 120);
+  b += txt(550, 92, '直尺貼著模具上緣刮平');
+  b += `<path d="M40 100H160V150H240V100H320V150H400V100H520V160H40Z" fill="${C.edge}" fill-opacity="0.08" stroke="${C.edge}" stroke-width="1.25"/>`;
   b += `<path d="M520 125H544" stroke="${C.edge}"/>`;
-  b += txt(550, 122, '珍珠板 10 mm') + txt(550, 140, '切出墊子形狀的洞', { size: 11.5, fill: C.quiet });
+  b += txt(550, 122, '3D 列印模具（模穴深 10 mm）') + txt(550, 140, '模穴形狀就是墊子形狀', { size: 11.5, fill: C.quiet });
   b += sil(160) + sil(320);
   b += txt(200, 130, '矽膠', { weight: 600, anchor: 'middle' }) + txt(360, 130, '矽膠', { weight: 600, anchor: 'middle' });
-  b += `<rect x="30" y="150" width="500" height="14" fill="none" stroke="${C.edge}" stroke-width="1.25"/><path d="M530 157H544" stroke="${C.edge}"/>`;
-  b += txt(550, 166, '壓克力底板') + txt(550, 184, '洞的內壁與底板先塗凡士林', { size: 11.5, fill: C.quiet });
-  return svg(760, 200, '珍珠板的厚度決定墊子厚度，刮平後每片都是 1 cm', b, 'mold-arrow');
+  b += `<path d="M520 155H544" stroke="${C.edge}"/>`;
+  b += txt(550, 166, '模具底 2 mm（一體成形）') + txt(550, 184, '模穴內壁與底部先塗凡士林或脫模劑', { size: 11.5, fill: C.quiet });
+  return svg(760, 200, '3D 列印模具的模穴深度決定墊子厚度，刮平後每片都是 1 cm', b, 'mold-arrow');
 }
 
 function rigSVG() {
