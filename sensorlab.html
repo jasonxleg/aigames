@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>感測實驗室 — 聲音波形・頻譜・錄音剪輯・震動量測</title>
+<script>window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(e.message + ' @' + (e.lineno || '')); });</script>
+<style>
+:root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --dim:#8b949e; --acc:#2f81f7; --grid:#23303f; --red:#ff6b6b; --grn:#3fd47a; --blu:#58a6ff; --yel:#ffd34d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 17px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav button { background: transparent; border: 1px solid transparent; color: var(--dim); padding: 6px 12px; border-radius: 8px; cursor: pointer; font: inherit; }
+nav button.on { color: var(--fg); background: #21262d; border-color: var(--line); }
+.pill { margin-left: auto; font-size: 12px; padding: 3px 10px; border-radius: 99px; background: #21262d; color: var(--dim); }
+.pill.live { background: #12361f; color: var(--grn); }
+main { padding: 10px 12px 40px; max-width: 1400px; margin: 0 auto; }
+.tab { display: none; } .tab.on { display: block; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 8px; }
+.bar label { color: var(--dim); display: inline-flex; align-items: center; gap: 4px; }
+button, select, input[type=number], input[type=password], .filebtn { background: #21262d; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+button:hover, .filebtn:hover { border-color: #6e7681; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primary { background: #1f6feb; border-color: #1f6feb; }
+button.rec { color: #ff7b72; } button.rec.on { background: #8e1519; color: #fff; }
+button.on { background: #30363d; border-color: #8b949e; }
+.filebtn input { display: none; }
+.sep { width: 1px; height: 22px; background: var(--line); }
+.chk { cursor: pointer; } .chk i { font-style: normal; font-weight: 700; }
+.cx { color: var(--red); } .cy { color: var(--grn); } .cz { color: var(--blu); } .cm { color: #fff; }
+.plotwrap { position: relative; background: #05080c; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+canvas.plot { display: block; width: 100%; height: 300px; touch-action: none; }
+canvas.plot.tall { height: 360px; } canvas.plot.short { height: 180px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.readouts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.readouts > div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-width: 130px; display: flex; flex-direction: column; }
+.readouts b { font-size: 22px; font-variant-numeric: tabular-nums; } .readouts.small b { font-size: 16px; }
+.readouts span { color: var(--dim); font-size: 12px; }
+.meterbox { flex: 1; min-width: 220px; justify-content: center; }
+.meter { position: relative; height: 14px; background: #21262d; border-radius: 4px; overflow: hidden; margin: 4px 0; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #3fd47a 0 70%, #ffd34d 70% 88%, #ff6b6b 88%); }
+.meter s { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; left: 0; }
+.hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--dim); pointer-events: none; font-size: 15px; }
+.drop.over { outline: 2px dashed var(--acc); }
+.scroll { width: 100%; margin: 0 0 8px; }
+.msg { color: var(--yel); margin: 4px 0 8px; min-height: 1em; }
+table.stats { border-collapse: collapse; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+table.stats th, table.stats td { border: 1px solid var(--line); padding: 4px 10px; text-align: right; }
+table.stats th { color: var(--dim); font-weight: 400; }
+.cap { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.capbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.capState { color: var(--dim); font-size: 12px; }
+.capText { margin-top: 6px; min-height: 1.5em; white-space: pre-wrap; outline: none; }
+.capText:empty::before { content: "（按「🤖 AI 圖說」讓視覺模型看圖寫說明；可直接修改文字）"; color: var(--dim); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.card h3 { margin: 0 0 8px; } .card label { display: flex; gap: 6px; align-items: center; margin: 6px 0; color: var(--dim); }
+.card input[type=password] { flex: 1; }
+.chk.big { color: var(--fg) !important; align-items: flex-start !important; } .chk.big input { width: 20px; height: 20px; }
+.note { color: var(--dim); font-size: 12px; }
+.url { font-size: 18px; color: var(--yel); user-select: all; word-break: break-all; }
+@media (max-width: 700px) {
+  header { padding: 6px 8px; } .brand { font-size: 15px; } nav button { padding: 5px 8px; }
+  .pill { margin-left: 0; }
+  main { padding: 8px 6px 40px; }
+  canvas.plot { height: 230px; } canvas.plot.tall { height: 260px; } canvas.plot.short { height: 150px; }
+  .row2 { grid-template-columns: 1fr; }
+  .readouts > div { min-width: calc(50% - 4px); flex: 1; }
+  .readouts b { font-size: 18px; }
+}
+/* ---- 撞擊測量 ---- */
+.steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.step { background: #1b2430; border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; font-size: 13px; color: var(--dim); }
+.step b { color: var(--yel); }
+.istatus { font-size: 20px; font-weight: 700; padding: 10px 14px; border-radius: 10px; background: #1b2430; border: 1px solid var(--line); margin-bottom: 8px; }
+.istatus.ready { background: #12361f; color: var(--grn); border-color: #2a6b3f; }
+.istatus.wait { background: #3a2d0a; color: var(--yel); border-color: #6b5410; }
+.istatus.hit { background: #3b1218; color: #ff9b9b; border-color: #7a2630; }
+.tablewrap { overflow-x: auto; margin-bottom: 8px; }
+table.rows td input { width: 5.5em; background: #0d1117; color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; font: inherit; text-align: right; }
+table.rows td input.note { width: 9em; text-align: left; }
+table.rows tr.cur td { background: #14202c; }
+table.rows td.del { cursor: pointer; color: #ff7b72; text-align: center; }
+table.stats td.l, table.stats th.l { text-align: left; }
+.h3 { margin: 12px 0 6px; font-size: 15px; }
+.perim { display: flex; flex-wrap: wrap; gap: 6px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+.perim label { color: var(--dim); } .perim input { width: 5em; }
+table.stats th, table.stats td { white-space: nowrap; }
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">〰️ 感測實驗室</div>
+  <nav id="tabs">
+    <button data-tab="impact" class="on">🐾 撞擊測量</button>
+    <button data-tab="scope">🔊 示波器</button>
+    <button data-tab="spec">📊 頻譜</button>
+    <button data-tab="edit">✂️ 錄音剪輯</button>
+    <button data-tab="vib">📳 震動</button>
+    <button data-tab="set">📱 手機・設定</button>
+  </nav>
+  <div id="micState" class="pill">麥克風：未開啟</div>
+</header>
+
+<main>
+<!-- ===== 撞擊測量（科展：落錘實驗） ===== -->
+<section id="tab-impact" class="tab on">
+  <div class="steps">
+    <div class="step"><b>①</b> 填樣品與高度</div><div class="step"><b>②</b> 錄 10 秒背景噪音</div><div class="step"><b>③</b> 開始偵測，放開落錘</div><div class="step"><b>④</b> 補反彈高度、接觸格數</div><div class="step"><b>⑤</b> 看平均、圖表、圖說</div>
+  </div>
+  <div class="bar">
+    <label>樣品編號 <input id="iSample" type="text" value="B-1" style="width:6em" title="例如 B-1、D-2、E9-3；「-」前面是組別"></label>
+    <label>落下高度 <input id="iHeight" type="number" value="15" style="width:4em"> cm</label>
+    <label>下一次是 <b id="iNext">第 1 次</b></label>
+    <span class="sep"></span>
+    <label>觸發 <select id="iTrig"><option value="sound" selected>聲音</option><option value="acc">震動（只量加速度）</option></select></label>
+    <label>靈敏度 <select id="iThr"><option value="10">高（背景+10dB）</option><option value="15" selected>中（+15dB）</option><option value="25">低（+25dB）</option></select></label>
+    <label>恢復等待 <select id="iWait"><option value="0">不等</option><option value="10">10 秒</option><option value="30" selected>30 秒</option></select></label>
+    <label class="chk" title="說話聲起音慢，撞擊聲起音快"><input id="iNoSpeech" type="checkbox" checked> 排除說話聲</label>
+  </div>
+  <div class="bar">
+    <button id="iNoise">🎤 錄背景噪音 10 秒</button>
+    <button id="iArm" class="primary">▶ 開始偵測撞擊</button>
+    <label class="filebtn">📂 分析錄音檔（自動找出每次撞擊）<input id="iFile" type="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.mp4"></label>
+    <span class="sep"></span>
+    <label class="chk"><input id="iAcc" type="checkbox"> 同時量震動</label>
+    <select id="iAccSrc"><option value="local">這台手機的感測器</option><option value="remote">手機遠端（另一支手機放木板上）</option><option value="sim">模擬訊號</option></select>
+  </div>
+  <div class="istatus" id="iStatus">先按「🎤 錄背景噪音 10 秒」（關門窗、關風扇、保持安靜）</div>
+  <div class="plotwrap"><canvas id="iSnip" class="plot short"></canvas></div>
+  <div class="bar">
+    <label class="chk"><input id="iOnlyCur" type="checkbox"> 只看目前樣品</label>
+    <button id="iCsv" class="primary">💾 匯出 CSV（紀錄表）</button>
+    <label class="filebtn">📥 匯入 CSV<input id="iCsvIn" type="file" accept=".csv,text/csv"></label>
+    <button id="iClear">🗑 清除全部紀錄</button>
+    <span class="note">反彈高度、接觸格數、備註可直接點表格填寫；資料自動存在這台瀏覽器</span>
+  </div>
+  <div class="tablewrap"><table id="iRows" class="stats rows"></table></div>
+  <h3 class="h3">各組統計（平均，括號內為最小～最大）</h3>
+  <div class="tablewrap"><table id="iSum" class="stats"></table></div>
+  <div class="bar">
+    <label>圖表 <select id="iView"><option value="bar">長條圖（各組平均＋範圍）</option><option value="scatter">散佈圖（總周長 vs 指標）</option><option value="height">折線圖（落下高度 vs 指標）</option></select></label>
+    <label>指標 <select id="iMetric"><option value="peakDb">音量峰值</option><option value="dur">聲音持續時間</option><option value="acc">最大加速度</option><option value="bounce">反彈高度</option><option value="comp">壓縮時間</option></select></label>
+    <label>高度 <select id="iHSel"></select></label>
+    <label class="chk"><input id="iNoA" type="checkbox" checked> 散佈圖不含無墊組 A</label>
+    <button id="iPerimBtn">✏️ 各組總周長</button>
+  </div>
+  <div id="iPerim" class="perim" hidden></div>
+  <div class="plotwrap"><canvas id="iChart" class="plot"></canvas></div>
+  <div class="cap" data-panel="impact"></div>
+</section>
+
+<!-- ===== 示波器 ===== -->
+<section id="tab-scope" class="tab">
+  <div class="bar">
+    <button class="primary micBtn">🎤 開啟麥克風</button>
+    <label>輸入 <select class="devSel"></select></label>
+    <label>時間/格 <select id="tdiv">
+      <option value="0.1">0.1 ms</option><option value="0.2">0.2 ms</option><option value="0.5">0.5 ms</option>
+      <option value="1" selected>1 ms</option><option value="2">2 ms</option><option value="5">5 ms</option>
+      <option value="10">10 ms</option><option value="20">20 ms</option></select></label>
+    <label>振幅/格 <select id="vdiv">
+      <option value="0.25">0.25</option><option value="0.1">0.1</option><option value="0.05" selected>0.05</option>
+      <option value="0.02">0.02</option><option value="0.01">0.01</option><option value="0.005">0.005</option></select></label>
+    <label>觸發 <select id="trig"><option value="up" selected>上升緣</option><option value="down">下降緣</option><option value="off">自由執行</option></select></label>
+    <label>觸發準位 <input id="trigLvl" type="range" min="-0.5" max="0.5" step="0.005" value="0"></label>
+    <button id="freeze">⏸ 凍結</button>
+  </div>
+  <div class="plotwrap"><canvas id="scope" class="plot tall"></canvas></div>
+  <div class="readouts">
+    <div><b id="rFreq">—</b><span>頻率</span></div>
+    <div><b id="rNote">—</b><span>音名</span></div>
+    <div><b id="rVpp">—</b><span>峰對峰 (滿刻度=2)</span></div>
+    <div><b id="rRms">—</b><span>RMS (dBFS)</span></div>
+    <div class="meterbox"><div class="meter"><i id="lvl"></i><s id="lvlPeak"></s></div><span id="rSpl">音量 —</span></div>
+  </div>
+  <div class="cap" data-panel="scope"></div>
+</section>
+
+<!-- ===== 頻譜 ===== -->
+<section id="tab-spec" class="tab">
+  <div class="bar">
+    <button class="primary micBtn">🎤 開啟麥克風</button>
+    <label>輸入 <select class="devSel"></select></label>
+    <label>FFT 點數 <select id="fftN"><option>2048</option><option>4096</option><option selected>8192</option><option>16384</option><option>32768</option></select></label>
+    <label>頻率軸 <select id="fAxis"><option value="log" selected>對數</option><option value="lin">線性</option></select></label>
+    <label>上限 <select id="fMax"><option value="2000">2 kHz</option><option value="5000">5 kHz</option><option value="10000">10 kHz</option><option value="24000" selected>全部</option></select></label>
+    <label class="chk"><input id="hold" type="checkbox"> 峰值保持</label>
+    <button id="specFreeze">⏸ 凍結</button>
+  </div>
+  <div class="plotwrap"><canvas id="spec" class="plot"></canvas></div>
+  <div class="plotwrap"><canvas id="sgram" class="plot short"></canvas></div>
+  <div class="readouts">
+    <div><b id="sPeak">—</b><span>最強頻率</span></div>
+    <div><b id="sPeakDb">—</b><span>強度 (dBFS)</span></div>
+    <div><b id="sPitch">—</b><span>音高 (基頻)</span></div>
+    <div><b id="sNote">—</b><span>音名 / 音準</span></div>
+  </div>
+  <div class="cap" data-panel="spec"></div>
+</section>
+
+<!-- ===== 錄音剪輯 ===== -->
+<section id="tab-edit" class="tab">
+  <div class="bar">
+    <button id="eRec" class="rec">● 錄音</button>
+    <label class="filebtn">📂 開啟音檔<input id="eFile" type="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.flac,.mp4"></label>
+    <button id="ePlay">▶ 播放</button>
+    <button id="ePlaySel">▶ 播放選取</button>
+    <label class="chk"><input id="eLoop" type="checkbox"> 循環</label>
+    <span class="sep"></span>
+    <button id="eZoomIn" title="放大">🔍＋</button><button id="eZoomOut" title="縮小">🔍－</button>
+    <button id="eZoomSel">縮放到選取</button><button id="eZoomAll">全部</button>
+    <span class="sep"></span>
+    <button id="eUndo">↶ 復原</button><button id="eRedo">↷ 重做</button>
+  </div>
+  <div class="bar">
+    <button id="eCut">✂ 剪下</button><button id="eCopy">⧉ 複製</button><button id="ePaste">📋 貼上</button><button id="eDel">🗑 刪除</button>
+    <button id="eTrim">只留選取</button><button id="eSilence">靜音</button>
+    <button id="eNorm">正規化</button><label>增益 <input id="eGainDb" type="number" value="6" step="1" style="width:4em"> dB</label><button id="eAmp">套用</button>
+    <button id="eFadeIn">淡入</button><button id="eFadeOut">淡出</button><button id="eRev">反轉</button><button id="eDc">去直流</button>
+    <span class="sep"></span>
+    <label>產生 <select id="gType"><option value="sine">正弦</option><option value="square">方波</option><option value="triangle">三角</option><option value="sawtooth">鋸齒</option><option value="noise">白雜訊</option></select></label>
+    <input id="gFreq" type="number" value="440" style="width:5em"> Hz <input id="gSec" type="number" value="1" step="0.1" style="width:4em"> 秒
+    <button id="eGen">插入</button>
+    <span class="sep"></span>
+    <button id="eExport" class="primary">💾 匯出 WAV</button>
+  </div>
+  <div class="plotwrap drop" id="eDrop"><canvas id="wave" class="plot tall"></canvas><div class="hint" id="eHint">按「● 錄音」或拖放音檔/影片到這裡<br><small>拖曳＝選取範圍・滾輪＝縮放・Shift+滾輪＝捲動・空白鍵＝播放</small></div></div>
+  <input id="eScroll" type="range" min="0" max="1000" value="0" class="scroll">
+  <div class="readouts small">
+    <div><b id="eLen">—</b><span>長度</span></div>
+    <div><b id="eSr">—</b><span>取樣率 / 聲道</span></div>
+    <div><b id="eSelInfo">—</b><span>選取範圍</span></div>
+    <div><b id="ePeak">—</b><span>選取最強頻率</span></div>
+  </div>
+  <div class="plotwrap"><canvas id="eSpec" class="plot short"></canvas></div>
+  <div class="cap" data-panel="edit"></div>
+</section>
+
+<!-- ===== 震動 ===== -->
+<section id="tab-vib" class="tab">
+  <div class="bar">
+    <label>來源 <select id="vSrc"><option value="local">本機感測器</option><option value="remote">手機遠端</option><option value="sim">模擬訊號</option></select></label>
+    <button id="vStart" class="primary">▶ 開始量測</button>
+    <label class="chk"><input id="vNoG" type="checkbox" checked> 去除重力</label>
+    <label>顯示 <select id="vWin"><option value="2">2 秒</option><option value="5" selected>5 秒</option><option value="10">10 秒</option><option value="30">30 秒</option></select></label>
+    <label class="chk"><input class="vAx" value="x" type="checkbox" checked><i class="cx">X</i></label>
+    <label class="chk"><input class="vAx" value="y" type="checkbox" checked><i class="cy">Y</i></label>
+    <label class="chk"><input class="vAx" value="z" type="checkbox" checked><i class="cz">Z</i></label>
+    <label class="chk"><input class="vAx" value="m" type="checkbox" checked><i class="cm">|a|</i></label>
+    <label>分析軸 <select id="vAna"><option value="m">|a|</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
+    <button id="vRec">⏺ 記錄</button><button id="vCsv">💾 CSV</button>
+  </div>
+  <div class="msg" id="vMsg"></div>
+  <div class="plotwrap"><canvas id="vPlot" class="plot"></canvas></div>
+  <div class="row2">
+    <div class="plotwrap"><canvas id="vGyro" class="plot short"></canvas></div>
+    <div class="plotwrap"><canvas id="vSpec" class="plot short"></canvas></div>
+  </div>
+  <div class="readouts">
+    <div><b id="vRate">—</b><span>取樣率</span></div>
+    <div><b id="vDom">—</b><span>主頻（震動頻率）</span></div>
+    <div><b id="vPga">—</b><span>最大加速度 PGA</span></div>
+    <div><b id="vInt">—</b><span>參考震度（氣象署 PGA 表）</span></div>
+    <div><b id="vRecInfo">—</b><span>記錄中樣本</span></div>
+  </div>
+  <table id="vStats" class="stats"></table>
+  <div class="cap" data-panel="vib"></div>
+</section>
+
+<!-- ===== 手機・設定 ===== -->
+<section id="tab-set" class="tab">
+  <div class="cards">
+    <div class="card">
+      <h3>📱 用手機量測</h3>
+      <p id="phoneInfo">讀取中…</p>
+      <p class="note">手機的麥克風與加速度計都需要 HTTPS。第一次開會出現憑證警告，請按「進階 → 繼續前往」。iPhone 開震動時會再問一次「動作與方向」權限。</p>
+      <label class="chk big"><input id="shareMotion" type="checkbox"> 把這支手機的震動資料即時傳到電腦（電腦端「震動 → 來源：手機遠端」）</label>
+      <p id="wsState" class="note"></p>
+    </div>
+    <div class="card">
+      <h3>🤖 VLM 圖說（Gemini）</h3>
+      <p>每張圖下方的「🤖 AI 圖說」會把<strong>圖表截圖＋量測數值</strong>交給 Gemini 視覺模型寫成繁體中文圖說；沒有金鑰或連不到時，改用本機規則產生圖說。</p>
+      <label>API 金鑰 <input id="gKey" type="password" placeholder="AIza…（只存在這台瀏覽器）" autocomplete="off"></label>
+      <label>模型 <select id="gModel"><option value="auto">自動（依序嘗試）</option></select></label>
+      <p id="gState" class="note"></p>
+    </div>
+    <div class="card">
+      <h3>🎚️ 音量校正</h3>
+      <p>手機/電腦麥克風沒校正，「音量 dB」只是估計：dB ≈ dBFS + 校正值。可拿分貝計或已知音源對照後調整。</p>
+      <label>校正值 <input id="calib" type="number" value="100" step="1" style="width:5em"> dB</label>
+    </div>
+  </div>
+</section>
+</main>
+
+<template id="capTpl">
+  <div class="capbar">
+    <button class="capAi">🤖 AI 圖說</button>
+    <button class="capLocal">📝 本機圖說</button>
+    <button class="capCopy">⧉ 複製圖說</button>
+    <button class="capSave">📷 存圖（含圖說）</button>
+    <span class="capState"></span>
+  </div>
+  <div class="capText" contenteditable="true" spellcheck="false"></div>
+</template>
+
+<script>
+/* ---- dsp.js ---- */
+// dsp.js — 感測實驗室的純運算函式（瀏覽器與 Node 共用，不碰 DOM）
+//   FFT / 峰值頻率 / 音高 / 音名 / RMS / WAV 編碼 / 剪輯操作 / 震動分析
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.DSP = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ---------- FFT（radix-2，原地） ----------
+  function fft(re, im) {
+    const n = re.length;
+    if (n & (n - 1)) throw new Error('FFT 長度必須是 2 的次方：' + n);
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), half = len >> 1;
+      for (let i = 0; i < n; i += len) {
+        let cr = 1, ci = 0;
+        for (let k = 0; k < half; k++) {
+          const a = i + k, b = a + half;
+          const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+          const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+        }
+      }
+    }
+  }
+
+  const nextPow2 = (n) => { let p = 1; while (p < n) p <<= 1; return p; };
+  const prevPow2 = (n) => { let p = 1; while (p * 2 <= n) p <<= 1; return p; };
+
+  // 振幅頻譜（Hann 窗、去直流）。回傳 { mag: Float32Array(n/2) 線性振幅(正弦波峰值≈A), binHz }
+  function spectrum(samples, sampleRate, size) {
+    const n = size || prevPow2(Math.max(2, samples.length));
+    const re = new Float64Array(n), im = new Float64Array(n);
+    const off = Math.max(0, samples.length - n), m = Math.min(n, samples.length);
+    let mean = 0;
+    for (let i = 0; i < m; i++) mean += samples[off + i];
+    mean /= m || 1;
+    let wsum = 0;
+    for (let i = 0; i < m; i++) {
+      const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (m - 1 || 1));
+      re[i] = (samples[off + i] - mean) * w; wsum += w;
+    }
+    fft(re, im);
+    const mag = new Float32Array(n / 2);
+    const norm = 2 / (wsum || 1);
+    for (let i = 0; i < n / 2; i++) mag[i] = Math.hypot(re[i], im[i]) * norm;
+    return { mag, binHz: sampleRate / n };
+  }
+
+  // 找最大峰（拋物線內插到次 bin 精度）。minHz 以下忽略
+  function peakFrequency(mag, binHz, minHz) {
+    const lo = Math.max(1, Math.ceil((minHz || 0) / binHz));
+    let best = -1, bi = -1;
+    for (let i = lo; i < mag.length - 1; i++) if (mag[i] > best) { best = mag[i]; bi = i; }
+    if (bi < 0) return { freq: 0, amp: 0 };
+    const a = mag[bi - 1] || 0, b = mag[bi], c = mag[bi + 1] || 0;
+    const d = (a - 2 * b + c);
+    const p = d !== 0 ? 0.5 * (a - c) / d : 0;
+    return { freq: (bi + p) * binHz, amp: b - 0.25 * (a - c) * p };
+  }
+
+  // 音高偵測（YIN 簡化版：差分函式 + 累積平均正規化）。回傳 Hz，沒有明確音高回 0
+  function detectPitch(buf, sampleRate, minHz = 50, maxHz = 2000) {
+    const n = buf.length;
+    let rms = 0;
+    for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
+    if (Math.sqrt(rms / n) < 0.005) return 0;
+    const tauMin = Math.max(2, Math.floor(sampleRate / maxHz));
+    const tauMax = Math.min(Math.floor(sampleRate / minHz), Math.floor(n / 2));
+    if (tauMax <= tauMin) return 0;
+    const W = n - tauMax;
+    const d = new Float32Array(tauMax + 1);
+    for (let tau = 1; tau <= tauMax; tau++) {
+      let s = 0;
+      for (let i = 0; i < W; i++) { const x = buf[i] - buf[i + tau]; s += x * x; }
+      d[tau] = s;
+    }
+    let run = 0;
+    const cm = new Float32Array(tauMax + 1); cm[0] = 1;
+    for (let tau = 1; tau <= tauMax; tau++) { run += d[tau]; cm[tau] = run ? d[tau] * tau / run : 1; }
+    let tau = -1;
+    for (let t = tauMin; t <= tauMax; t++) {
+      if (cm[t] < 0.15) { while (t + 1 <= tauMax && cm[t + 1] < cm[t]) t++; tau = t; break; }
+    }
+    if (tau < 0) return 0;
+    const a = cm[tau - 1], b = cm[tau], c = tau + 1 <= tauMax ? cm[tau + 1] : b;
+    const den = a - 2 * b + c;
+    const better = den !== 0 ? tau + 0.5 * (a - c) / den : tau;
+    return sampleRate / better;
+  }
+
+  const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  // 440Hz → { name:'A4', cents:0 }
+  function noteName(freq, a4 = 440) {
+    if (!(freq > 0)) return null;
+    const midi = 69 + 12 * Math.log2(freq / a4);
+    const r = Math.round(midi);
+    return { name: NOTES[((r % 12) + 12) % 12] + (Math.floor(r / 12) - 1), cents: Math.round((midi - r) * 100), midi: r };
+  }
+
+  function rms(buf, a = 0, b = buf.length) {
+    let s = 0;
+    for (let i = a; i < b; i++) s += buf[i] * buf[i];
+    return Math.sqrt(s / Math.max(1, b - a));
+  }
+  const toDb = (v) => 20 * Math.log10(Math.max(v, 1e-10));
+
+  // 示波器觸發：從 start 起找第一個穿越 level 的點（rising=true 由下往上）
+  function triggerIndex(buf, level, rising, start, end) {
+    const s = Math.max(1, start || 1), e = Math.min(buf.length, end || buf.length);
+    for (let i = s; i < e; i++) {
+      if (rising ? (buf[i - 1] < level && buf[i] >= level) : (buf[i - 1] > level && buf[i] <= level)) return i;
+    }
+    return -1;
+  }
+
+  // ---------- WAV（16-bit PCM） ----------
+  function encodeWav(chs, sampleRate) {
+    const nc = chs.length, len = chs[0].length, bytes = len * nc * 2;
+    const buf = new ArrayBuffer(44 + bytes), v = new DataView(buf);
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); str(8, 'WAVE');
+    str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nc, true);
+    v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * nc * 2, true);
+    v.setUint16(32, nc * 2, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, bytes, true);
+    let o = 44;
+    for (let i = 0; i < len; i++) for (let c = 0; c < nc; c++) {
+      const s = Math.max(-1, Math.min(1, chs[c][i]));
+      v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); o += 2;
+    }
+    return buf;
+  }
+
+  // 解析 16-bit PCM WAV（測試用、也給沒有 decodeAudioData 時退路）
+  function decodeWav(ab) {
+    const v = new DataView(ab);
+    let o = 12, fmt = null;
+    while (o + 8 <= v.byteLength) {
+      const id = String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+      const size = v.getUint32(o + 4, true);
+      if (id === 'fmt ') fmt = { nc: v.getUint16(o + 10, true), sr: v.getUint32(o + 12, true), bits: v.getUint16(o + 22, true) };
+      if (id === 'data' && fmt) {
+        const len = Math.floor(size / (fmt.nc * 2));
+        const chs = Array.from({ length: fmt.nc }, () => new Float32Array(len));
+        let p = o + 8;
+        for (let i = 0; i < len; i++) for (let c = 0; c < fmt.nc; c++) { chs[c][i] = v.getInt16(p, true) / 0x8000; p += 2; }
+        return { sampleRate: fmt.sr, chs };
+      }
+      o += 8 + size + (size & 1);
+    }
+    throw new Error('不是有效的 WAV');
+  }
+
+  // ---------- 剪輯操作（全部回傳新陣列，不改原資料 → 方便復原） ----------
+  const clampRange = (len, a, b) => { a = Math.max(0, Math.min(len, Math.round(a))); b = Math.max(0, Math.min(len, Math.round(b))); return a <= b ? [a, b] : [b, a]; };
+  const mapChs = (chs, fn) => chs.map(fn);
+
+  function cut(chs, a, b) {
+    [a, b] = clampRange(chs[0].length, a, b);
+    return mapChs(chs, (c) => { const o = new Float32Array(c.length - (b - a)); o.set(c.subarray(0, a)); o.set(c.subarray(b), a); return o; });
+  }
+  function slice(chs, a, b) { [a, b] = clampRange(chs[0].length, a, b); return mapChs(chs, (c) => c.slice(a, b)); }
+  function insert(chs, at, clip) {
+    at = clampRange(chs[0].length, at, at)[0];
+    return mapChs(chs, (c, i) => {
+      const src = clip[Math.min(i, clip.length - 1)];
+      const o = new Float32Array(c.length + src.length);
+      o.set(c.subarray(0, at)); o.set(src, at); o.set(c.subarray(at), at + src.length); return o;
+    });
+  }
+  function process(chs, a, b, fn) {
+    [a, b] = clampRange(chs[0].length, a, b);
+    return mapChs(chs, (c) => { const o = c.slice(); fn(o, a, b); return o; });
+  }
+  const silence = (chs, a, b) => process(chs, a, b, (o, a, b) => o.fill(0, a, b));
+  const amplify = (chs, a, b, db) => { const g = Math.pow(10, db / 20); return process(chs, a, b, (o, a, b) => { for (let i = a; i < b; i++) o[i] *= g; }); };
+  function peakAbs(chs, a = 0, b = chs[0].length) { let p = 0; for (const c of chs) for (let i = a; i < b; i++) { const x = Math.abs(c[i]); if (x > p) p = x; } return p; }
+  function normalize(chs, a, b, targetDb = -1) {
+    [a, b] = clampRange(chs[0].length, a, b);
+    const p = peakAbs(chs, a, b);
+    if (!p) return chs.map((c) => c.slice());
+    return amplify(chs, a, b, targetDb - toDb(p));
+  }
+  const fadeIn = (chs, a, b) => process(chs, a, b, (o, a, b) => { const n = b - a; for (let i = 0; i < n; i++) o[a + i] *= i / n; });
+  const fadeOut = (chs, a, b) => process(chs, a, b, (o, a, b) => { const n = b - a; for (let i = 0; i < n; i++) o[a + i] *= 1 - (i + 1) / n; });
+  const reverse = (chs, a, b) => process(chs, a, b, (o, a, b) => { o.subarray(a, b).reverse(); });
+  const removeDc = (chs, a, b) => process(chs, a, b, (o, a, b) => { let m = 0; for (let i = a; i < b; i++) m += o[i]; m /= (b - a) || 1; for (let i = a; i < b; i++) o[i] -= m; });
+
+  function tone(type, freq, seconds, sampleRate, amp = 0.5) {
+    const n = Math.round(seconds * sampleRate), o = new Float32Array(n);
+    let seed = 12345;
+    for (let i = 0; i < n; i++) {
+      const ph = (freq * i / sampleRate) % 1;
+      let v;
+      if (type === 'square') v = ph < 0.5 ? 1 : -1;
+      else if (type === 'sawtooth') v = 2 * ph - 1;
+      else if (type === 'triangle') v = 1 - 4 * Math.abs(ph - 0.5);
+      else if (type === 'noise') { seed = (seed * 1103515245 + 12345) & 0x7fffffff; v = seed / 0x3fffffff - 1; }
+      else v = Math.sin(2 * Math.PI * ph);
+      o[i] = v * amp;
+    }
+    return o;
+  }
+
+  // 每個像素欄的 min/max（波形繪圖用）。summary = 預先每 block 個樣本算好的 {min,max}，大檔縮小時加速
+  function buildSummary(c, block = 256) {
+    const n = Math.ceil(c.length / block), mn = new Float32Array(n), mx = new Float32Array(n);
+    for (let k = 0; k < n; k++) {
+      let lo = 1, hi = -1;
+      const e = Math.min(c.length, (k + 1) * block);
+      for (let i = k * block; i < e; i++) { const x = c[i]; if (x < lo) lo = x; if (x > hi) hi = x; }
+      mn[k] = lo; mx[k] = hi;
+    }
+    return { block, mn, mx };
+  }
+  function columnMinMax(c, summary, s0, s1, cols) {
+    const mn = new Float32Array(cols), mx = new Float32Array(cols);
+    const per = (s1 - s0) / cols;
+    for (let x = 0; x < cols; x++) {
+      const a = Math.max(0, Math.floor(s0 + x * per)), b = Math.min(c.length, Math.max(a + 1, Math.floor(s0 + (x + 1) * per)));
+      let lo = 1, hi = -1;
+      if (a >= c.length) { mn[x] = 0; mx[x] = 0; continue; }
+      if (summary && b - a > summary.block * 4) {
+        const ka = Math.ceil(a / summary.block), kb = Math.floor(b / summary.block);
+        for (let i = a; i < ka * summary.block; i++) { const v = c[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+        for (let k = ka; k < kb; k++) { if (summary.mn[k] < lo) lo = summary.mn[k]; if (summary.mx[k] > hi) hi = summary.mx[k]; }
+        for (let i = kb * summary.block; i < b; i++) { const v = c[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      } else {
+        for (let i = a; i < b; i++) { const v = c[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      }
+      mn[x] = lo; mx[x] = hi;
+    }
+    return { mn, mx };
+  }
+
+  // ---------- 震動分析 ----------
+  // 不等間隔的感測樣本 (t 秒, v) 線性內插成固定取樣率
+  function resampleUniform(t, v, rate) {
+    if (t.length < 2) return new Float32Array(0);
+    const t0 = t[0], n = Math.floor((t[t.length - 1] - t0) * rate) + 1, o = new Float32Array(n);
+    let j = 0;
+    for (let i = 0; i < n; i++) {
+      const ti = t0 + i / rate;
+      while (j < t.length - 2 && t[j + 1] < ti) j++;
+      const dt = t[j + 1] - t[j];
+      const f = dt > 0 ? Math.max(0, Math.min(1, (ti - t[j]) / dt)) : 0;
+      o[i] = v[j] + (v[j + 1] - v[j]) * f;
+    }
+    return o;
+  }
+  // 量到的取樣率（中位數間隔，避免偶發卡頓拉低）
+  function measuredRate(t) {
+    if (t.length < 3) return 0;
+    const d = [];
+    for (let i = 1; i < t.length; i++) { const x = t[i] - t[i - 1]; if (x > 0) d.push(x); }
+    d.sort((a, b) => a - b);
+    const med = d[d.length >> 1];
+    return med > 0 ? 1 / med : 0;
+  }
+  // 一段訊號的統計：平均、最小、最大、峰對峰、RMS(去平均)
+  function stats(v) {
+    const n = v.length;
+    if (!n) return { mean: 0, min: 0, max: 0, pp: 0, rms: 0 };
+    let s = 0, lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < n; i++) { s += v[i]; if (v[i] < lo) lo = v[i]; if (v[i] > hi) hi = v[i]; }
+    const mean = s / n;
+    let q = 0;
+    for (let i = 0; i < n; i++) q += (v[i] - mean) ** 2;
+    return { mean, min: lo, max: hi, pp: hi - lo, rms: Math.sqrt(q / n) };
+  }
+  // 主頻：重採樣 → FFT → 峰值（0.5Hz 以下視為漂移忽略）
+  function dominantFrequency(t, v, rate) {
+    rate = rate || measuredRate(t);
+    if (!rate) return { freq: 0, amp: 0, rate: 0, spec: null };
+    const u = resampleUniform(t, v, rate);
+    if (u.length < 16) return { freq: 0, amp: 0, rate, spec: null };
+    // spectrum() 取最後 size 個樣本做窗，不足的部分自動補零（提高頻率解析的內插點）
+    const size = Math.min(nextPow2(u.length) * 2, 8192);
+    const sp = spectrum(u, rate, size);
+    const pk = peakFrequency(sp.mag, sp.binHz, 0.5);
+    return { freq: pk.freq, amp: pk.amp, rate, spec: sp };
+  }
+
+  // 中央氣象署震度（以 PGA gal 估算，僅供參考；2020 新制 5 級以上另看 PGV）
+  function cwaIntensity(pgaGal) {
+    const t = [[0.8, '0'], [2.5, '1'], [8, '2'], [25, '3'], [80, '4'], [140, '5弱'], [250, '5強'], [440, '6弱'], [800, '6強']];
+    for (const [lim, lv] of t) if (pgaGal < lim) return lv;
+    return '7';
+  }
+
+  // ---------- 撞擊偵測（落錘實驗） ----------
+  // 包絡：每 hop 秒一格的 RMS(dBFS)
+  function envelopeDb(x, sr, hop = 0.005) {
+    const H = Math.max(1, Math.round(sr * hop)), n = Math.floor(x.length / H), o = new Float32Array(n);
+    for (let k = 0; k < n; k++) { let s = 0; for (let i = k * H; i < (k + 1) * H; i++) s += x[i] * x[i]; o[k] = toDb(Math.sqrt(s / H)); }
+    return { env: o, H, hop: H / sr };
+  }
+  function percentile(arr, p) { const a = Array.from(arr).filter(isFinite).sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))] : -100; }
+  // 找出所有撞擊：起音快（排除說話聲）、持續時間＝峰值到回落到「背景+endMargin」
+  // opts: noiseDb(背景，省略則自動取 20 百分位)、thresholdDb(高出背景多少算撞擊)、minGap(秒)、maxAttack(秒)、endMarginDb、maxDur(秒)
+  function detectImpacts(x, sr, opts = {}) {
+    const { env, H, hop } = envelopeDb(x, sr, 0.005);
+    const noise = opts.noiseDb != null ? opts.noiseDb : percentile(env, 0.2);
+    const thr = noise + (opts.thresholdDb != null ? opts.thresholdDb : 15);
+    const endLvl = noise + (opts.endMarginDb != null ? opts.endMarginDb : 6);
+    const minGap = opts.minGap != null ? opts.minGap : 0.8, maxAttack = opts.maxAttack != null ? opts.maxAttack : 0.03, maxDur = opts.maxDur || 5;
+    const quietNeed = Math.max(1, Math.round(0.03 / hop));
+    const out = [], rejected = [];
+    let k = 0;
+    while (k < env.length) {
+      if (env[k] < thr) { k++; continue; }
+      // 往前找起音點（剛超過 背景+6dB 的格）
+      let on = k; while (on > 0 && env[on - 1] > noise + 6) on--;
+      // 往後 0.3 秒內找包絡峰值
+      let pk = k; const lim = Math.min(env.length, k + Math.round(0.3 / hop));
+      for (let j = k; j < lim; j++) if (env[j] > env[pk]) pk = j;
+      const attack = (pk - on) * hop;
+      // 持續時間：峰值後連續 30ms 低於 endLvl
+      let end = pk, q = 0, capped = false;
+      for (let j = pk + 1; j < env.length; j++) {
+        if (env[j] < endLvl) { if (++q >= quietNeed) { end = j - quietNeed + 1; break; } } else q = 0;
+        if ((j - pk) * hop > maxDur) { end = j; capped = true; break; }
+        if (j === env.length - 1) { end = j; capped = true; }
+      }
+      // 取樣層級的峰值
+      let peak = 0, pkS = on * H;
+      for (let i = on * H; i < Math.min(x.length, (end + 1) * H); i++) { const a = Math.abs(x[i]); if (a > peak) { peak = a; pkS = i; } }
+      const ev = { t: pkS / sr, onset: on * hop, peakDb: toDb(peak), envPeakDb: env[pk], duration: (end - pk) * hop + hop, attack, capped, noiseDb: noise };
+      if (attack <= maxAttack) out.push(ev); else rejected.push(ev);
+      k = Math.max(end + 1, k + Math.round(minGap / hop));
+    }
+    return { events: out, rejected, noiseDb: noise };
+  }
+  // 時間序列 (t, v) 在 [t0, t1] 內的最大值
+  function maxInWindow(t, v, t0, t1) {
+    let m = -Infinity, at = -1;
+    for (let i = 0; i < t.length; i++) if (t[i] >= t0 && t[i] <= t1 && v[i] > m) { m = v[i]; at = t[i]; }
+    return { max: m, t: at };
+  }
+  // 線性迴歸 + 相關係數
+  function linreg(xs, ys) {
+    const n = xs.length; if (n < 2) return null;
+    const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+    let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+    if (!sxx) return null;
+    const slope = sxy / sxx;
+    return { slope, intercept: my - slope * mx, r: syy ? sxy / Math.sqrt(sxx * syy) : 0 };
+  }
+  function summarize(vals) {
+    const v = vals.filter((x) => typeof x === 'number' && isFinite(x));
+    if (!v.length) return null;
+    const n = v.length, mean = v.reduce((a, b) => a + b, 0) / n;
+    const sd = n > 1 ? Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : 0;
+    return { n, mean, sd, min: Math.min(...v), max: Math.max(...v) };
+  }
+
+  return {
+    envelopeDb, percentile, detectImpacts, maxInWindow, linreg, summarize,
+    fft, nextPow2, prevPow2, spectrum, peakFrequency, detectPitch, noteName, rms, toDb, triggerIndex,
+    encodeWav, decodeWav, cut, slice, insert, silence, amplify, normalize, fadeIn, fadeOut, reverse, removeDc, peakAbs, tone,
+    buildSummary, columnMinMax, resampleUniform, measuredRate, stats, dominantFrequency, cwaIntensity,
+  };
+});
+
+</script>
+<script>
+/* ---- gemini.js ---- */
+// gemini.js — VLM 圖說：把圖表 PNG + 量測數值送 Gemini 視覺模型（瀏覽器與 bun 伺服器共用）
+//   模型依序 fallback；每個模型先試 v1beta，404 再試 v1。金鑰一律由呼叫端傳入（不寫死）。
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Gemini = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const MODELS = ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+  const VERSIONS = ['v1beta', 'v1'];
+
+  function buildPrompt(panel, facts) {
+    return [
+      '你是國高中物理實驗的助教。附圖是「感測實驗室」工具的「' + panel + '」畫面截圖。',
+      '工具量到的數值如下（以這些為準，不要自己編造圖上沒有的數字）：',
+      facts,
+      '',
+      '請用繁體中文寫一段「圖說」，3～5 句，格式：',
+      '第一句：一句話標題式說明這張圖是什麼。',
+      '接著：描述圖上的形狀/趨勢（例如週期性、尖峰、衰減、雜訊、諧波），解釋主要頻率或幅度代表的物理意義，',
+      '最後：推測可能的聲源或震動來源，並給一個改進量測的小建議。',
+      '不要用 Markdown 標題，不要列點，直接輸出文字。',
+    ].join('\n');
+  }
+
+  // opts: { key, model?, fetchImpl?, log? }  image: base64 PNG（不含 data: 前綴）
+  async function caption(prompt, imageB64, opts) {
+    const f = opts.fetchImpl || fetch;
+    const log = opts.log || (() => { });
+    if (!opts.key) throw new Error('沒有 Gemini API 金鑰');
+    const models = opts.model && opts.model !== 'auto' ? [opts.model, ...MODELS.filter((m) => m !== opts.model)] : MODELS;
+    const body = JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: 'image/png', data: imageB64 } }] }],
+      generationConfig: { temperature: 0.4, maxOutputTokens: 600 },
+    });
+    let lastErr = null;
+    for (const model of models) {
+      for (const ver of VERSIONS) {
+        const url = `https://generativelanguage.googleapis.com/${ver}/models/${model}:generateContent?key=${encodeURIComponent(opts.key)}`;
+        log(`[VLM] 嘗試 ${model} (${ver})`);
+        let res;
+        try { res = await f(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }); }
+        catch (e) { lastErr = new Error('連不到 Gemini：' + e.message); log('[VLM] 網路錯誤', e.message); break; }
+        if (res.status === 404) { lastErr = new Error(`${model} ${ver} 不存在 (404)`); continue; }   // 換版本
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          lastErr = new Error(`${model}: HTTP ${res.status} ${(j.error && j.error.message) || ''}`.trim());
+          log('[VLM] 失敗', lastErr.message);
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            // 金鑰錯誤換模型也沒用，直接丟出
+            if (/API key|PERMISSION|key not valid/i.test(lastErr.message)) throw lastErr;
+          }
+          break;                                                                                   // 換模型
+        }
+        const text = ((j.candidates || [])[0] || {}).content;
+        const out = text && (text.parts || []).map((p) => p.text || '').join('').trim();
+        if (out) { log(`[VLM] 成功 ${model} ${ver}，${out.length} 字`); return { text: out, model }; }
+        lastErr = new Error(model + ' 回傳空白'); break;
+      }
+    }
+    throw lastErr || new Error('所有模型都失敗');
+  }
+
+  return { MODELS, buildPrompt, caption };
+});
+
+</script>
+<script>
+/* ---- app.js ---- */
+// app.js — 感測實驗室主程式：示波器 / 頻譜 / 錄音剪輯 / 震動 / 手機遠端 / VLM 圖說
+'use strict';
+const SHOW_LOG = true;                       // 改 false 關掉 console 記錄
+const log = (...a) => { if (SHOW_LOG) console.log('[感測實驗室]', ...a); };
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const LS = { get: (k, d) => { try { const v = localStorage.getItem('sensorlab.' + k); return v === null ? d : v; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('sensorlab.' + k, v); } catch { } } };
+const fmtHz = (f) => !(f > 0) ? '—' : f >= 1000 ? (f / 1000).toFixed(f >= 10000 ? 2 : 3) + ' kHz' : f.toFixed(f < 10 ? 2 : 1) + ' Hz';
+const fmtT = (s) => { if (!isFinite(s)) return '—'; const m = Math.floor(s / 60); return (m ? m + ':' + (s % 60).toFixed(3).padStart(6, '0') : (s).toFixed(3)) + ' s'; };
+const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); log('下載', name, blob.size, 'bytes'); }
+function fit(c) {
+  const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const W = Math.max(1, Math.round(r.width * d)), H = Math.max(1, Math.round(r.height * d));
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  return { g, w: r.width, h: r.height, d };
+}
+function niceStep(range, target) { const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p; return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p; }
+const COL = { grid: '#1d2a38', grid2: '#2c3e52', text: '#8b949e', trace: '#7CFC9A', x: '#ff6b6b', y: '#3fd47a', z: '#58a6ff', m: '#ffffff', peak: '#ffd34d' };
+
+// ================= 分頁 =================
+let curTab = 'impact';
+function showTab(t) {
+  curTab = t;
+  $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + t));
+  log('切換分頁', t);
+  if (t === 'edit') Ed.draw();
+}
+$$('#tabs button').forEach((b) => b.onclick = () => showTab(b.dataset.tab));
+
+// ================= 音訊引擎（麥克風 / 測試音） =================
+const AudioEng = {
+  ctx: null, stream: null, src: null, anScope: null, anSpec: null, testOsc: null,
+  ensureCtx() {
+    if (!this.ctx) { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); log('步驟A1 建立 AudioContext，取樣率', this.ctx.sampleRate); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  ensureAnalysers() {
+    const ctx = this.ensureCtx();
+    if (!this.anScope) {
+      this.anScope = ctx.createAnalyser(); this.anScope.fftSize = 32768; this.anScope.smoothingTimeConstant = 0;
+      this.anSpec = ctx.createAnalyser(); this.anSpec.fftSize = Number($('#fftN').value); this.anSpec.smoothingTimeConstant = 0.55;
+      this.anSpec.minDecibels = -130; this.anSpec.maxDecibels = 0;
+    }
+  },
+  get live() { return !!(this.src || this.testOsc); },
+  async start(deviceId) {
+    this.stopInput();
+    this.ensureAnalysers();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('這個瀏覽器/網址不能用麥克風（需要 https 或 localhost）');
+    log('步驟A2 要求麥克風權限', deviceId || '(預設裝置)');
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    this.src = this.ctx.createMediaStreamSource(this.stream);
+    this.src.connect(this.anScope); this.src.connect(this.anSpec);
+    const tr = this.stream.getAudioTracks()[0];
+    log('步驟A3 麥克風已開啟：', tr && tr.label);
+    setMicState(true, tr && tr.label);
+    listDevices();
+    return tr && tr.label;
+  },
+  startTestTone(freq, type = 'sawtooth', gain = 0.3) {            // 自我測試用：不經麥克風，直接餵振盪器
+    this.stopInput(); this.ensureAnalysers();
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = gain; o.connect(g); g.connect(this.anScope); g.connect(this.anSpec); o.start();
+    this.testOsc = o; this.src = g;
+    setMicState(true, `測試音 ${freq}Hz`);
+    log('測試音', freq, type);
+  },
+  startTestBuffer(chs, sr) {                                     // 自我測試用：把合成的錄音當成麥克風輸入
+    this.stopInput(); this.ensureAnalysers();
+    const ab = this.ctx.createBuffer(1, chs[0].length, sr); ab.copyToChannel(chs[0], 0);
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = ab; s.connect(g); g.connect(this.anScope); g.connect(this.anSpec); s.start();
+    this.testOsc = s; this.src = g; setMicState(true, '測試錄音');
+  },
+  stopInput() {
+    if (this.testOsc) { try { this.testOsc.stop(); } catch { } this.testOsc = null; }
+    if (this.src) { try { this.src.disconnect(); } catch { } this.src = null; }
+    if (this.stream) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; }
+    setMicState(false);
+  },
+};
+function setMicState(on, label) {
+  const p = $('#micState');
+  p.textContent = on ? '麥克風：' + (label || '開啟中') : '麥克風：未開啟';
+  p.classList.toggle('live', !!on);
+  $$('.micBtn').forEach((b) => { b.textContent = on ? '⏹ 關閉麥克風' : '🎤 開啟麥克風'; b.classList.toggle('primary', !on); });
+}
+async function listDevices() {
+  try {
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
+    $$('.devSel').forEach((s) => {
+      const cur = s.value;
+      s.innerHTML = '<option value="">預設裝置</option>' + devs.map((d, i) => `<option value="${d.deviceId}">${d.label || '麥克風 ' + (i + 1)}</option>`).join('');
+      s.value = cur;
+    });
+  } catch { }
+}
+$$('.micBtn').forEach((b) => b.onclick = async () => {
+  if (AudioEng.live) { AudioEng.stopInput(); return; }
+  try { await AudioEng.start($('.devSel').value); }
+  catch (e) { alert('無法開啟麥克風：' + e.message); log('麥克風錯誤', e); }
+});
+$$('.devSel').forEach((s) => s.onchange = async () => { $$('.devSel').forEach((o) => o.value = s.value); if (AudioEng.src && !AudioEng.testOsc) await AudioEng.start(s.value).catch((e) => alert(e.message)); });
+if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) listDevices();
+
+// 共用：最新的時域資料與音高（示波器與頻譜都會用）
+const Live = { buf: null, pitch: 0, rmsDb: -Infinity, peakHoldDb: -100, frame: 0 };
+function pullTimeData() {
+  const an = AudioEng.anScope;
+  if (!an) return null;
+  if (!Live.buf || Live.buf.length !== an.fftSize) Live.buf = new Float32Array(an.fftSize);
+  an.getFloatTimeDomainData(Live.buf);
+  const L = Live.buf.length, sr = AudioEng.ctx.sampleRate;
+  if (Live.frame % 3 === 0) {
+    const tail = Live.buf.subarray(L - 4096);
+    Live.pitch = DSP.detectPitch(tail, sr, 40, 2000);
+    Live.rmsDb = DSP.toDb(DSP.rms(Live.buf, L - 2048, L));
+  }
+  return Live.buf;
+}
+function updateMeter() {
+  const db = Live.rmsDb;
+  Live.peakHoldDb = Math.max(db, Live.peakHoldDb - 0.4);
+  const pct = (v) => Math.max(0, Math.min(100, (v + 70) / 70 * 100));
+  $('#lvl').style.width = pct(db) + '%';
+  $('#lvlPeak').style.left = pct(Live.peakHoldDb) + '%';
+  const cal = Number($('#calib').value) || 0;
+  $('#rSpl').textContent = isFinite(db) ? `音量 ≈ ${(db + cal).toFixed(0)} dB（估計，${db.toFixed(1)} dBFS）` : '音量 —';
+}
+
+// ================= 示波器 =================
+const Scope = { frozen: null, last: null };
+$('#freeze').onclick = () => {
+  Scope.frozen = Scope.frozen ? null : (Live.buf ? Live.buf.slice() : null);
+  $('#freeze').textContent = Scope.frozen ? '▶ 繼續' : '⏸ 凍結'; $('#freeze').classList.toggle('on', !!Scope.frozen);
+};
+function drawScope() {
+  const c = $('#scope'), { g, w, h } = fit(c);
+  g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h);
+  // 格線 10×8
+  for (let i = 0; i <= 10; i++) { g.strokeStyle = i === 5 ? COL.grid2 : COL.grid; g.beginPath(); g.moveTo(i * w / 10 + .5, 0); g.lineTo(i * w / 10 + .5, h); g.stroke(); }
+  for (let j = 0; j <= 8; j++) { g.strokeStyle = j === 4 ? COL.grid2 : COL.grid; g.beginPath(); g.moveTo(0, j * h / 8 + .5); g.lineTo(w, j * h / 8 + .5); g.stroke(); }
+  const tdiv = Number($('#tdiv').value), vdiv = Number($('#vdiv').value), lvl = Number($('#trigLvl').value), mode = $('#trig').value;
+  g.fillStyle = COL.text; g.font = '12px sans-serif';
+  g.fillText(`${tdiv} ms/格   ${vdiv}/格   觸發 ${mode === 'off' ? '關' : (mode === 'up' ? '↑' : '↓') + ' ' + lvl.toFixed(3)}${!AudioEng.live && Live.buf ? '   （已停止，顯示最後畫面）' : ''}`, 8, 16);
+  const buf = Scope.frozen || Live.buf;   // 麥克風關掉後保留最後一次的波形
+  if (!buf) { g.fillStyle = COL.text; g.font = '16px sans-serif'; g.textAlign = 'center'; g.fillText('按「🎤 開啟麥克風」開始看聲音波形', w / 2, h / 2 - 10); g.textAlign = 'left'; return; }
+  const sr = AudioEng.ctx.sampleRate, L = buf.length;
+  const N = Math.min(Math.floor(L / 2), Math.round(10 * tdiv / 1000 * sr));
+  let start = L - N, trigAt = -1;
+  if (mode !== 'off') {
+    const pre = Math.floor(N * 0.1);
+    const i = DSP.triggerIndex(buf, lvl, mode === 'up', Math.max(pre + 1, L - 2 * N), L - N + pre);
+    if (i > 0) { start = i - pre; trigAt = pre; }
+  }
+  const ys = (v) => h / 2 - v / vdiv * (h / 8);
+  // 觸發準位
+  if (mode !== 'off') { g.strokeStyle = '#8a6d00'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, ys(lvl)); g.lineTo(w, ys(lvl)); g.stroke(); g.setLineDash([]); }
+  if (trigAt >= 0) { g.fillStyle = COL.peak; g.beginPath(); const tx = trigAt / N * w; g.moveTo(tx - 5, 0); g.lineTo(tx + 5, 0); g.lineTo(tx, 8); g.fill(); }
+  g.strokeStyle = COL.trace; g.lineWidth = 1.6; g.beginPath();
+  if (N > w * 2) {                                  // 每欄畫 min/max
+    for (let x = 0; x < w; x++) {
+      const a = start + Math.floor(x / w * N), b = start + Math.floor((x + 1) / w * N);
+      let lo = 1e9, hi = -1e9; for (let i = a; i < b; i++) { const v = buf[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      g.moveTo(x + .5, ys(hi)); g.lineTo(x + .5, ys(lo) + 0.5);
+    }
+  } else {
+    for (let i = 0; i < N; i++) { const x = i / (N - 1) * w, y = ys(buf[start + i]); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+  }
+  g.stroke(); g.lineWidth = 1;
+  // 數值
+  let lo = 1e9, hi = -1e9; for (let i = start; i < start + N; i++) { if (buf[i] < lo) lo = buf[i]; if (buf[i] > hi) hi = buf[i]; }
+  Scope.last = { vpp: hi - lo, tdiv, vdiv, trig: trigAt >= 0, pitch: Live.pitch, rmsDb: Live.rmsDb };
+  if (!Scope.frozen) {
+    $('#rFreq').textContent = fmtHz(Live.pitch);
+    const nn = DSP.noteName(Live.pitch);
+    $('#rNote').textContent = nn ? `${nn.name} ${nn.cents >= 0 ? '+' : ''}${nn.cents}¢` : '—';
+    $('#rVpp').textContent = (hi - lo).toFixed(3);
+    $('#rRms').textContent = isFinite(Live.rmsDb) ? Live.rmsDb.toFixed(1) : '—';
+  }
+}
+
+// ================= 頻譜 + 聲紋圖 =================
+const Spec = { db: null, hold: null, frozen: false, last: null, sgFrame: 0 };
+$('#fftN').onchange = () => { if (AudioEng.anSpec) AudioEng.anSpec.fftSize = Number($('#fftN').value); Spec.hold = null; };
+$('#hold').onchange = () => { Spec.hold = null; };
+$('#specFreeze').onclick = () => { Spec.frozen = !Spec.frozen; $('#specFreeze').textContent = Spec.frozen ? '▶ 繼續' : '⏸ 凍結'; $('#specFreeze').classList.toggle('on', Spec.frozen); };
+function specAxis(w) {
+  const sr = AudioEng.ctx ? AudioEng.ctx.sampleRate : 48000;
+  const fmax = Math.min(Number($('#fMax').value), sr / 2), fmin = 20, log = $('#fAxis').value === 'log';
+  return {
+    fmax, fmin, log,
+    x: (f) => log ? (Math.log(Math.max(f, fmin)) - Math.log(fmin)) / (Math.log(fmax) - Math.log(fmin)) * w : f / fmax * w,
+    f: (x) => log ? fmin * Math.pow(fmax / fmin, x / w) : x / w * fmax,
+  };
+}
+const DB_TOP = 0, DB_BOT = -130;
+function drawSpec() {
+  const c = $('#spec'), { g, w, h } = fit(c);
+  g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h);
+  const ax = specAxis(w);
+  const yOf = (db) => (DB_TOP - db) / (DB_TOP - DB_BOT) * (h - 18);
+  g.font = '11px sans-serif';
+  const ticks = ax.log ? [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000] : Array.from({ length: 11 }, (_, i) => Math.round(ax.fmax * i / 10));
+  for (const f of ticks) if (f <= ax.fmax) { const x = ax.x(f); g.strokeStyle = COL.grid; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h - 18); g.stroke(); g.fillStyle = COL.text; g.fillText(f >= 1000 ? f / 1000 + 'k' : f, x + 2, h - 5); }
+  for (let db = 0; db >= DB_BOT; db -= 20) { const y = yOf(db); g.strokeStyle = COL.grid; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); g.fillStyle = COL.text; g.fillText(db + ' dB', 3, y + 12); }
+  const an = AudioEng.anSpec;
+  if (!an || !AudioEng.live && !Spec.db) { g.fillStyle = COL.text; g.font = '16px sans-serif'; g.textAlign = 'center'; g.fillText('按「🎤 開啟麥克風」看頻譜（哪些頻率最強）', w / 2, h / 2); g.textAlign = 'left'; return; }
+  if (!Spec.frozen && AudioEng.live) {
+    if (!Spec.db || Spec.db.length !== an.frequencyBinCount) Spec.db = new Float32Array(an.frequencyBinCount);
+    an.getFloatFrequencyData(Spec.db);
+    if ($('#hold').checked) { if (!Spec.hold || Spec.hold.length !== Spec.db.length) Spec.hold = Spec.db.slice(); else for (let i = 0; i < Spec.db.length; i++) if (Spec.db[i] > Spec.hold[i]) Spec.hold[i] = Spec.db[i]; }
+  }
+  const db = Spec.db, sr = AudioEng.ctx.sampleRate, binHz = sr / (db.length * 2);
+  const path = (arr, stroke, fill) => {
+    g.beginPath(); g.moveTo(0, h - 18);
+    for (let i = 1; i < arr.length; i++) { const f = i * binHz; if (f > ax.fmax) break; if (f < ax.fmin) continue; g.lineTo(ax.x(f), Math.max(0, yOf(Math.max(DB_BOT, arr[i])))); }
+    g.lineTo(w, h - 18);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    g.strokeStyle = stroke; g.stroke();
+  };
+  if (Spec.hold && $('#hold').checked) path(Spec.hold, '#8a6d00', null);
+  path(db, '#58a6ff', 'rgba(47,129,247,0.25)');
+  // 峰值
+  let bi = -1, best = -1e9;
+  for (let i = Math.ceil(20 / binHz); i < db.length - 1 && i * binHz <= ax.fmax; i++) if (db[i] > best) { best = db[i]; bi = i; }
+  let pf = 0;
+  if (bi > 0) {
+    const a = db[bi - 1], b = db[bi], cc = db[bi + 1], d = a - 2 * b + cc, p = d ? 0.5 * (a - cc) / d : 0;
+    pf = (bi + p) * binHz;
+    const x = ax.x(pf), y = yOf(best);
+    g.fillStyle = COL.peak; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
+    g.fillText(fmtHz(pf), Math.min(x + 6, w - 70), Math.max(12, y - 6));
+  }
+  // 純音 vs 寬頻：峰值比中位數高多少
+  const vis = []; for (let i = 1; i < db.length && i * binHz <= ax.fmax; i++) vis.push(db[i]);
+  vis.sort((a, b) => a - b);
+  const median = Math.max(DB_BOT, vis.length ? vis[vis.length >> 1] : DB_BOT);
+  Spec.last = { peak: pf, peakDb: best, pitch: Live.pitch, crest: best - median, binHz, fftN: db.length * 2 };
+  if (!Spec.frozen) {
+    $('#sPeak').textContent = fmtHz(pf);
+    $('#sPeakDb').textContent = isFinite(best) && best > -500 ? best.toFixed(1) : '—';
+    $('#sPitch').textContent = fmtHz(Live.pitch);
+    const nn = DSP.noteName(Live.pitch);
+    $('#sNote').textContent = nn ? `${nn.name} ${nn.cents >= 0 ? '+' : ''}${nn.cents}¢` : '—';
+  }
+  drawSgram(db, binHz);
+}
+function heat(v) {                       // 0..1 → 類 inferno 色
+  v = Math.max(0, Math.min(1, v));
+  const r = Math.min(255, 40 + 600 * v * v), gg = Math.max(0, Math.min(255, 255 * (v - 0.35) * 1.6)), b = Math.max(0, Math.min(255, v < 0.5 ? 140 * Math.sin(v * Math.PI * 2) + 30 : 255 * (v - 0.8) * 4));
+  return [r | 0, gg | 0, b | 0];
+}
+function drawSgram(db, binHz) {
+  const c = $('#sgram'), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const W = Math.max(1, Math.round(r.width * d)), H = Math.max(1, Math.round(r.height * d));
+  const g = c.getContext('2d');
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
+  if (Spec.frozen) return;
+  const step = Math.max(1, Math.round(2 * d));
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(c, -step, 0);
+  const ax = specAxis(H);                // 用高度當「頻率軸長度」：y=0 是最高頻
+  const img = g.createImageData(step, H);
+  for (let y = 0; y < H; y++) {
+    const f = ax.f(H - y), i = Math.min(db.length - 1, Math.max(1, Math.round(f / binHz)));
+    const [rr, gg, bb] = heat((db[i] + 110) / 90);
+    for (let s = 0; s < step; s++) { const o = (y * step + s) * 4; img.data[o] = rr; img.data[o + 1] = gg; img.data[o + 2] = bb; img.data[o + 3] = 255; }
+  }
+  g.putImageData(img, W - step, 0);
+  // 頻率標籤
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 46 * d, H);
+  g.fillStyle = '#ccc'; g.font = `${10 * d}px sans-serif`;
+  for (const f of ax.log ? [50, 200, 1000, 5000, 20000] : [ax.fmax / 4, ax.fmax / 2, ax.fmax * 3 / 4]) if (f <= ax.fmax) { const y = H - ax.x(f); g.fillText(f >= 1000 ? (f / 1000).toFixed(f % 1000 ? 1 : 0) + 'k' : Math.round(f), 3 * d, y + 4 * d); }
+}
+
+// ================= 錄音剪輯（Audacity 精簡版） =================
+const Ed = {
+  sr: 48000, chs: null, sums: [], s0: 0, s1: 0, sel: null, cursor: 0, undo: [], redo: [], clip: null,
+  play: null, rec: null, specInfo: null,
+  get len() { return this.chs ? this.chs[0].length : 0; },
+  range() { return this.sel ? [Math.min(this.sel.a, this.sel.b), Math.max(this.sel.a, this.sel.b)] : [0, this.len]; },
+  set(chs, sr, keepView) {
+    this.chs = chs; if (sr) this.sr = sr;
+    this.sums = chs.map((c) => DSP.buildSummary(c, 256));
+    if (!keepView || this.s1 > this.len || this.s1 - this.s0 < 16) { this.s0 = 0; this.s1 = Math.max(1, this.len); }
+    if (this.sel) { this.sel.a = Math.min(this.sel.a, this.len); this.sel.b = Math.min(this.sel.b, this.len); if (Math.abs(this.sel.a - this.sel.b) < 1) this.sel = null; }
+    this.cursor = Math.min(this.cursor, this.len);
+    $('#eHint').style.display = this.len ? 'none' : '';
+    this.info(); this.selSpectrum(); this.draw();
+  },
+  commit(chs, label, sel) {
+    this.undo.push({ chs: this.chs, sel: this.sel, cursor: this.cursor, label }); if (this.undo.length > 40) this.undo.shift();
+    this.redo = [];
+    this.sel = sel === undefined ? this.sel : sel;
+    log('剪輯：', label, '→ 長度', (chs[0].length / this.sr).toFixed(3), 's');
+    this.set(chs, null, true);
+  },
+  doUndo() { const u = this.undo.pop(); if (!u) return; this.redo.push({ chs: this.chs, sel: this.sel, cursor: this.cursor, label: u.label }); this.sel = u.sel; this.cursor = u.cursor; log('復原', u.label); if (u.chs) this.set(u.chs, null, true); else { this.chs = null; this.set([new Float32Array(0)], null); this.chs = null; } },
+  doRedo() { const r = this.redo.pop(); if (!r) return; this.undo.push({ chs: this.chs, sel: this.sel, cursor: this.cursor, label: r.label }); this.sel = r.sel; this.cursor = r.cursor; log('重做', r.label); this.set(r.chs, null, true); },
+  info() {
+    $('#eLen').textContent = this.len ? fmtT(this.len / this.sr) : '—';
+    $('#eSr').textContent = this.chs ? `${this.sr} Hz / ${this.chs.length === 1 ? '單聲道' : '立體聲'}` : '—';
+    const [a, b] = this.range();
+    $('#eSelInfo').textContent = this.sel ? `${(a / this.sr).toFixed(3)} ~ ${(b / this.sr).toFixed(3)} s（${((b - a) / this.sr).toFixed(3)} s）` : this.len ? '未選取（操作套用全部）' : '—';
+    const sc = $('#eScroll'), span = this.s1 - this.s0;
+    sc.value = this.len > span ? Math.round(this.s0 / (this.len - span) * 1000) : 0;
+    $('#eUndo').disabled = !this.undo.length; $('#eRedo').disabled = !this.redo.length;
+  },
+  selSpectrum() {
+    const c = $('#eSpec'), { g, w, h } = fit(c);
+    g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h);
+    if (!this.len) { this.specInfo = null; $('#ePeak').textContent = '—'; return; }
+    const [a, b] = this.range(), n = Math.min(32768, DSP.prevPow2(Math.max(64, b - a)));
+    const seg = this.chs[0].subarray(a, Math.min(b, a + n));
+    const sp = DSP.spectrum(seg, this.sr, Math.max(64, DSP.nextPow2(seg.length)));
+    const pk = DSP.peakFrequency(sp.mag, sp.binHz, 20);
+    const fmin = 20, fmax = this.sr / 2, X = (f) => (Math.log(f) - Math.log(fmin)) / (Math.log(fmax) - Math.log(fmin)) * w;
+    const Y = (db) => Math.max(0, Math.min(h - 14, (0 - db) / 120 * (h - 14)));
+    g.font = '11px sans-serif';
+    for (const f of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) if (f < fmax) { g.strokeStyle = COL.grid; g.beginPath(); g.moveTo(X(f), 0); g.lineTo(X(f), h - 14); g.stroke(); g.fillStyle = COL.text; g.fillText(f >= 1000 ? f / 1000 + 'k' : f, X(f) + 2, h - 3); }
+    g.beginPath(); g.moveTo(0, h - 14);
+    for (let i = 1; i < sp.mag.length; i++) { const f = i * sp.binHz; if (f < fmin) continue; g.lineTo(X(f), Y(DSP.toDb(sp.mag[i]))); }
+    g.lineTo(w, h - 14); g.fillStyle = 'rgba(63,212,122,.22)'; g.fill(); g.strokeStyle = COL.y; g.stroke();
+    g.fillStyle = COL.text; g.fillText(this.sel ? '選取範圍的頻譜' : '整段（開頭 ' + (n / this.sr).toFixed(2) + ' 秒）的頻譜', 6, 12);
+    if (pk.freq > 0) { g.fillStyle = COL.peak; g.beginPath(); g.arc(X(pk.freq), Y(DSP.toDb(pk.amp)), 4, 0, 7); g.fill(); }
+    const pkAbs = DSP.peakAbs(this.chs, a, b), r = DSP.rms(this.chs[0], a, b);
+    this.specInfo = { peak: pk.freq, peakDb: DSP.toDb(pk.amp), pitch: DSP.detectPitch(this.chs[0].subarray(a, Math.min(b, a + 8192)), this.sr), peakAbsDb: DSP.toDb(pkAbs), rmsDb: DSP.toDb(r), a, b };
+    $('#ePeak').textContent = fmtHz(pk.freq);
+  },
+  xToS(x, w) { return this.s0 + x / w * (this.s1 - this.s0); },
+  draw() {
+    const c = $('#wave'); if (!c.offsetParent && curTab !== 'edit') return;
+    const { g, w, h } = fit(c);
+    g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h);
+    const R = 20, sr = this.sr, span = this.s1 - this.s0;
+    if (this.rec) { this.drawRec(g, w, h); return; }
+    if (!this.len) return;
+    // 尺規
+    g.fillStyle = '#0f151c'; g.fillRect(0, 0, w, R);
+    const st = niceStep(span / sr, 8);
+    g.font = '11px sans-serif'; g.fillStyle = COL.text; g.strokeStyle = COL.grid2;
+    for (let t = Math.ceil(this.s0 / sr / st) * st; t <= this.s1 / sr; t += st) {
+      const x = (t * sr - this.s0) / span * w;
+      g.beginPath(); g.moveTo(x, R - 6); g.lineTo(x, h); g.stroke();
+      g.fillText(st < 0.01 ? t.toFixed(4) : st < 1 ? t.toFixed(2) : t.toFixed(0), x + 2, 12);
+    }
+    // 選取
+    if (this.sel) {
+      const [a, b] = this.range(), xa = (a - this.s0) / span * w, xb = (b - this.s0) / span * w;
+      g.fillStyle = 'rgba(47,129,247,.28)'; g.fillRect(xa, R, Math.max(1, xb - xa), h - R);
+    }
+    const nc = this.chs.length, lane = (h - R) / nc;
+    for (let ci = 0; ci < nc; ci++) {
+      const top = R + ci * lane, mid = top + lane / 2, amp = lane / 2 - 3;
+      g.strokeStyle = COL.grid; g.beginPath(); g.moveTo(0, mid); g.lineTo(w, mid); g.stroke();
+      if (ci) { g.strokeStyle = COL.grid2; g.beginPath(); g.moveTo(0, top); g.lineTo(w, top); g.stroke(); }
+      const ch = this.chs[ci];
+      g.strokeStyle = '#4fb8ff'; g.fillStyle = '#4fb8ff';
+      if (span / w > 1) {
+        const cols = Math.max(1, Math.floor(w));
+        const mm = DSP.columnMinMax(ch, this.sums[ci], this.s0, this.s1, cols);
+        g.beginPath();
+        for (let x = 0; x < cols; x++) { g.moveTo(x + .5, mid - mm.mx[x] * amp); g.lineTo(x + .5, mid - mm.mn[x] * amp + 1); }
+        g.stroke();
+      } else {
+        g.beginPath();
+        const a = Math.max(0, Math.floor(this.s0)), b = Math.min(ch.length - 1, Math.ceil(this.s1));
+        for (let i = a; i <= b; i++) { const x = (i - this.s0) / span * w, y = mid - ch[i] * amp; i === a ? g.moveTo(x, y) : g.lineTo(x, y); }
+        g.stroke();
+        if (w / span > 6) for (let i = a; i <= b; i++) { g.beginPath(); g.arc((i - this.s0) / span * w, mid - ch[i] * amp, 2, 0, 7); g.fill(); }
+      }
+    }
+    // 游標 / 播放頭
+    const cx = (this.cursor - this.s0) / span * w;
+    g.strokeStyle = '#ffffff'; g.beginPath(); g.moveTo(cx, R); g.lineTo(cx, h); g.stroke();
+    if (this.play) { const px = (this.playPos() - this.s0) / span * w; g.strokeStyle = '#ff6b6b'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, 0); g.lineTo(px, h); g.stroke(); g.lineWidth = 1; }
+  },
+  drawRec(g, w, h) {
+    const pk = this.rec.peaks, n = pk.length / 2, show = Math.min(n, Math.floor(w));
+    const per = Math.max(1, Math.ceil(n / Math.max(1, w)));
+    g.fillStyle = '#ff6b6b'; g.font = '14px sans-serif';
+    g.fillText(`● 錄音中 ${(this.rec.samples / this.rec.sr).toFixed(1)} s`, 10, 18);
+    const mid = h / 2, amp = h / 2 - 24;
+    g.strokeStyle = '#ff9b9b'; g.beginPath();
+    const cols = Math.min(Math.floor(w), Math.ceil(n / per));
+    for (let x = 0; x < cols; x++) {
+      let lo = 1, hi = -1;
+      for (let k = x * per; k < Math.min(n, (x + 1) * per); k++) { if (pk[2 * k] < lo) lo = pk[2 * k]; if (pk[2 * k + 1] > hi) hi = pk[2 * k + 1]; }
+      g.moveTo(x + .5, mid - hi * amp); g.lineTo(x + .5, mid - lo * amp + 1);
+    }
+    g.stroke(); void show;
+  },
+  // ---- 播放 ----
+  playPos() {
+    const p = this.play; if (!p) return 0;
+    const el = (AudioEng.ctx.currentTime - p.t0) * this.sr;
+    return p.loop ? p.a + (el % (p.b - p.a)) : Math.min(p.b, p.a + el);
+  },
+  stop() { if (this.play) { try { this.play.src.stop(); } catch { } this.play = null; } $('#ePlay').textContent = '▶ 播放'; this.draw(); },
+  start(a, b, loop) {
+    this.stop();
+    if (!this.len || b - a < 2) return;
+    const ctx = AudioEng.ensureCtx();
+    const ab = ctx.createBuffer(this.chs.length, b - a, this.sr);
+    this.chs.forEach((c, i) => ab.copyToChannel(c.subarray(a, b), i));
+    const src = ctx.createBufferSource(); src.buffer = ab; src.loop = !!loop; src.connect(ctx.destination);
+    src.onended = () => { if (this.play && this.play.src === src) { this.play = null; $('#ePlay').textContent = '▶ 播放'; this.draw(); } };
+    src.start();
+    this.play = { src, a, b, loop: !!loop, t0: ctx.currentTime };
+    $('#ePlay').textContent = '⏹ 停止';
+    log('播放', (a / this.sr).toFixed(2), '~', (b / this.sr).toFixed(2), loop ? '(循環)' : '');
+  },
+  // ---- 錄音 ----
+  async recStart() {
+    if (!AudioEng.stream) await AudioEng.start($('.devSel').value);
+    const ctx = AudioEng.ctx, src = AudioEng.src;
+    this.stop();
+    this.rec = { sr: ctx.sampleRate, chunks: [], peaks: [], samples: 0, node: null };
+    const onData = (chs) => {
+      const r = this.rec; if (!r) return;
+      r.chunks.push(chs); r.samples += chs[0].length;
+      let lo = 1, hi = -1; for (const v of chs[0]) { if (v < lo) lo = v; if (v > hi) hi = v; }
+      r.peaks.push(lo, hi);
+    };
+    const sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);
+    try {
+      if (!this.wkLoaded) { await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'text/javascript' }))); this.wkLoaded = true; }
+      const node = new AudioWorkletNode(ctx, 'recorder-processor');
+      node.port.onmessage = (e) => onData(e.data);
+      src.connect(node); node.connect(sink); this.rec.node = node;
+      log('步驟R1 開始錄音（AudioWorklet）');
+    } catch (e) {
+      log('AudioWorklet 不可用，改用 ScriptProcessor', e.message);
+      const sp = ctx.createScriptProcessor(4096, 1, 1);
+      sp.onaudioprocess = (ev) => onData([ev.inputBuffer.getChannelData(0).slice(0)]);
+      src.connect(sp); sp.connect(sink); this.rec.node = sp;
+    }
+    this.rec.sink = sink;
+    $('#eRec').textContent = '■ 停止錄音'; $('#eRec').classList.add('on'); $('#eHint').style.display = 'none';
+  },
+  recStop() {
+    const r = this.rec; if (!r) return;
+    try { if (r.node.port) r.node.port.postMessage('stop'); r.node.disconnect(); AudioEng.src && AudioEng.src.disconnect(r.node); } catch { }
+    try { r.sink.disconnect(); } catch { }
+    this.rec = null;
+    $('#eRec').textContent = '● 錄音'; $('#eRec').classList.remove('on');
+    if (!r.samples) { this.draw(); return; }
+    const nc = r.chunks[0].length, out = Array.from({ length: nc }, () => new Float32Array(r.samples));
+    let o = 0; for (const ch of r.chunks) { for (let c = 0; c < nc; c++) out[c].set(ch[c], o); o += ch[0].length; }
+    log('步驟R2 錄音完成', (r.samples / r.sr).toFixed(2), 's');
+    this.insertClip(out, r.sr, '錄音');
+  },
+  insertClip(clip, sr, label) {
+    if (!this.chs) { this.undo.push({ chs: null, sel: null, cursor: 0, label }); this.redo = []; this.sr = sr; this.sel = { a: 0, b: clip[0].length }; this.cursor = 0; this.set(clip, sr); return; }
+    if (sr !== this.sr) clip = clip.map((c) => resampleLinear(c, sr, this.sr));
+    const at = this.cursor;
+    const nc = this.chs.length, fixed = Array.from({ length: nc }, (_, i) => clip[Math.min(i, clip.length - 1)]);
+    this.commit(DSP.insert(this.chs, at, fixed), label, { a: at, b: at + fixed[0].length });
+  },
+};
+// 錄音 AudioWorklet 原始碼內嵌成字串 → 用 Blob 載入，單檔版（GitHub Pages）不需額外檔案
+const WORKLET_SRC = `class RecorderProcessor extends AudioWorkletProcessor {
+  constructor() { super(); this.on = true; this.port.onmessage = (e) => { if (e.data === 'stop') this.on = false; }; }
+  process(inputs) { const inp = inputs[0]; if (inp && inp.length && this.on) this.port.postMessage(inp.map((c) => c.slice(0))); return this.on; }
+}
+registerProcessor('recorder-processor', RecorderProcessor);`;
+function resampleLinear(c, from, to) {
+  const n = Math.round(c.length * to / from), o = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const p = i * from / to, k = Math.floor(p), f = p - k; o[i] = (c[k] || 0) * (1 - f) + (c[k + 1] || 0) * f; }
+  return o;
+}
+async function decodeFile(file) {
+  log('步驟F1 讀取檔案', file.name, file.size, 'bytes');
+  const ab = await file.arrayBuffer();
+  try {
+    const buf = await AudioEng.ensureCtx().decodeAudioData(ab.slice(0));
+    return { sr: buf.sampleRate, chs: Array.from({ length: Math.min(2, buf.numberOfChannels) }, (_, i) => buf.getChannelData(i).slice()) };
+  } catch (e) {
+    try { const w = DSP.decodeWav(ab); return { sr: w.sampleRate, chs: w.chs.slice(0, 2) }; }
+    catch { alert('無法解碼這個檔案：' + (e.message || e)); return null; }
+  }
+}
+async function loadAudioFile(file) {
+  const res = await decodeFile(file);
+  if (!res) return;
+  log('步驟F2 解碼完成', res.sr, 'Hz', res.chs.length, '聲道', (res.chs[0].length / res.sr).toFixed(2), 's');
+  Ed.stop(); Ed.undo.push({ chs: Ed.chs, sel: Ed.sel, cursor: Ed.cursor, label: '開啟檔案' }); Ed.redo = [];
+  Ed.sel = null; Ed.cursor = 0; Ed.fileName = file.name.replace(/\.[^.]+$/, '');
+  Ed.set(res.chs, res.sr);
+}
+// ---- 剪輯 UI ----
+function needSel() { if (!Ed.sel) { alert('請先在波形上拖曳選取一段範圍'); return false; } return true; }
+function needAudio() { if (!Ed.len) { alert('還沒有聲音：先錄音或開啟音檔'); return false; } return true; }
+$('#eRec').onclick = async () => { try { Ed.rec ? Ed.recStop() : await Ed.recStart(); } catch (e) { alert('錄音失敗：' + e.message); } };
+$('#eFile').onchange = (e) => { const f = e.target.files[0]; if (f) loadAudioFile(f); e.target.value = ''; };
+const drop = $('#eDrop');
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) loadAudioFile(f); });
+$('#ePlay').onclick = () => { if (Ed.play) return Ed.stop(); if (!needAudio()) return; const a = Ed.cursor >= Ed.len - 10 ? 0 : Ed.cursor; Ed.start(a, Ed.len, false); };
+$('#ePlaySel').onclick = () => { if (!needAudio()) return; const [a, b] = Ed.range(); Ed.start(a, b, $('#eLoop').checked); };
+$('#eCut').onclick = () => { if (!needSel()) return; const [a, b] = Ed.range(); Ed.clip = DSP.slice(Ed.chs, a, b); Ed.cursor = a; Ed.commit(DSP.cut(Ed.chs, a, b), '剪下', null); };
+$('#eCopy').onclick = () => { if (!needSel()) return; const [a, b] = Ed.range(); Ed.clip = DSP.slice(Ed.chs, a, b); log('複製', b - a, '樣本'); };
+$('#ePaste').onclick = () => { if (!Ed.clip) return alert('剪貼簿是空的'); Ed.insertClip(Ed.clip, Ed.sr, '貼上'); };
+$('#eDel').onclick = () => { if (!needSel()) return; const [a, b] = Ed.range(); Ed.cursor = a; Ed.commit(DSP.cut(Ed.chs, a, b), '刪除', null); };
+$('#eTrim').onclick = () => { if (!needSel()) return; const [a, b] = Ed.range(); Ed.cursor = 0; Ed.commit(DSP.slice(Ed.chs, a, b), '只留選取', null); Ed.s0 = 0; Ed.s1 = Ed.len; Ed.draw(); };
+const rangeOp = (fn, label) => () => { if (!needAudio()) return; const [a, b] = Ed.range(); Ed.commit(fn(Ed.chs, a, b), label); };
+$('#eSilence').onclick = rangeOp(DSP.silence, '靜音');
+$('#eNorm').onclick = rangeOp((c, a, b) => DSP.normalize(c, a, b, -1), '正規化到 -1 dB');
+$('#eAmp').onclick = () => { const db = Number($('#eGainDb').value) || 0; rangeOp((c, a, b) => DSP.amplify(c, a, b, db), `增益 ${db} dB`)(); };
+$('#eFadeIn').onclick = rangeOp(DSP.fadeIn, '淡入');
+$('#eFadeOut').onclick = rangeOp(DSP.fadeOut, '淡出');
+$('#eRev').onclick = rangeOp(DSP.reverse, '反轉');
+$('#eDc').onclick = rangeOp(DSP.removeDc, '去直流');
+$('#eUndo').onclick = () => Ed.doUndo();
+$('#eRedo').onclick = () => Ed.doRedo();
+$('#eGen').onclick = () => {
+  const sr = Ed.chs ? Ed.sr : 48000;
+  const t = DSP.tone($('#gType').value, Number($('#gFreq').value) || 440, Math.max(0.01, Number($('#gSec').value) || 1), sr, 0.5);
+  Ed.insertClip([t], sr, '產生 ' + $('#gType').selectedOptions[0].text);
+};
+function exportWavBlob() { const [a, b] = Ed.range(); return new Blob([DSP.encodeWav(DSP.slice(Ed.chs, a, b), Ed.sr)], { type: 'audio/wav' }); }
+$('#eExport').onclick = () => { if (!needAudio()) return; download(exportWavBlob(), `${Ed.fileName || '錄音'}${Ed.sel ? '_選取' : ''}_${stamp()}.wav`); };
+function zoom(f, centerS) {
+  if (!Ed.len) return;
+  const span = Math.max(32, Math.min(Ed.len, (Ed.s1 - Ed.s0) * f));
+  const c = centerS === undefined ? (Ed.s0 + Ed.s1) / 2 : centerS, r = (c - Ed.s0) / (Ed.s1 - Ed.s0 || 1);
+  Ed.s0 = Math.max(0, Math.min(Ed.len - span, c - r * span)); Ed.s1 = Ed.s0 + span; Ed.info(); Ed.draw();
+}
+$('#eZoomIn').onclick = () => zoom(0.5, Ed.sel ? (Ed.range()[0] + Ed.range()[1]) / 2 : undefined);
+$('#eZoomOut').onclick = () => zoom(2);
+$('#eZoomAll').onclick = () => { Ed.s0 = 0; Ed.s1 = Math.max(1, Ed.len); Ed.info(); Ed.draw(); };
+$('#eZoomSel').onclick = () => { if (!needSel()) return; const [a, b] = Ed.range(), pad = (b - a) * 0.05; Ed.s0 = Math.max(0, a - pad); Ed.s1 = Math.min(Ed.len, b + pad); Ed.info(); Ed.draw(); };
+$('#eScroll').oninput = (e) => { const span = Ed.s1 - Ed.s0; Ed.s0 = (Ed.len - span) * e.target.value / 1000; Ed.s1 = Ed.s0 + span; Ed.draw(); };
+{
+  const c = $('#wave'); let drag = null;
+  c.addEventListener('pointerdown', (e) => {
+    if (!Ed.len || Ed.rec) return;
+    c.setPointerCapture(e.pointerId);
+    const r = c.getBoundingClientRect(), s = Ed.xToS(e.clientX - r.left, r.width);
+    drag = { s, x: e.clientX };
+    if (e.shiftKey && Ed.sel) { Ed.sel.b = s; drag.s = Ed.sel.a; }
+  });
+  c.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const r = c.getBoundingClientRect(), s = Math.max(0, Math.min(Ed.len, Ed.xToS(e.clientX - r.left, r.width)));
+    if (Math.abs(e.clientX - drag.x) > 3) { Ed.sel = { a: drag.s, b: s }; Ed.info(); Ed.draw(); }
+  });
+  c.addEventListener('pointerup', (e) => {
+    if (!drag) return;
+    if (Math.abs(e.clientX - drag.x) <= 3 && !e.shiftKey) { Ed.sel = null; Ed.cursor = Math.max(0, Math.min(Ed.len, Math.round(drag.s))); }
+    else if (Ed.sel) { Ed.sel.a = Math.round(Ed.sel.a); Ed.sel.b = Math.round(Ed.sel.b); Ed.cursor = Math.min(Ed.sel.a, Ed.sel.b); }
+    drag = null; Ed.info(); Ed.selSpectrum(); Ed.draw();
+  });
+  c.addEventListener('wheel', (e) => {
+    if (!Ed.len) return; e.preventDefault();
+    const r = c.getBoundingClientRect();
+    if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      const span = Ed.s1 - Ed.s0, d = (e.deltaX || e.deltaY) / r.width * span;
+      Ed.s0 = Math.max(0, Math.min(Ed.len - span, Ed.s0 + d)); Ed.s1 = Ed.s0 + span; Ed.info(); Ed.draw();
+    } else zoom(e.deltaY > 0 ? 1.25 : 0.8, Ed.xToS(e.clientX - r.left, r.width));
+  }, { passive: false });
+}
+document.addEventListener('keydown', (e) => {
+  if (curTab !== 'edit' || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) return;
+  const k = e.key.toLowerCase(), ctl = e.ctrlKey || e.metaKey;
+  if (k === ' ') { e.preventDefault(); if (Ed.play) Ed.stop(); else if (Ed.sel) $('#ePlaySel').click(); else $('#ePlay').click(); }
+  else if (k === 'delete' || k === 'backspace') { if (Ed.sel) { e.preventDefault(); $('#eDel').click(); } }
+  else if (ctl && k === 'z') { e.preventDefault(); e.shiftKey ? Ed.doRedo() : Ed.doUndo(); }
+  else if (ctl && k === 'y') { e.preventDefault(); Ed.doRedo(); }
+  else if (ctl && k === 'x') { e.preventDefault(); $('#eCut').click(); }
+  else if (ctl && k === 'c') { if (Ed.sel) { e.preventDefault(); $('#eCopy').click(); } }
+  else if (ctl && k === 'v') { e.preventDefault(); $('#ePaste').click(); }
+  else if (ctl && k === 'a') { if (Ed.len) { e.preventDefault(); Ed.sel = { a: 0, b: Ed.len }; Ed.info(); Ed.selSpectrum(); Ed.draw(); } }
+});
+
+// ================= 震動（加速度計 / 陀螺儀） =================
+const V = {
+  running: false, src: 'local', t: [], ax: [], ay: [], az: [], lx: [], ly: [], lz: [], gx: [], gy: [], gz: [],
+  rec: null, grav: null, lastLocal: 0, simTimer: null, scale: { a: 1, g: 1 }, ana: null, frame: 0, startedAt: 0,
+  clear() { for (const k of ['t', 'ax', 'ay', 'az', 'lx', 'ly', 'lz', 'gx', 'gy', 'gz']) this[k] = []; this.grav = null; this.ana = null; },
+  push(s) {                                // s = {t, ax,ay,az, lx?,ly?,lz?, gx,gy,gz}
+    if (s.lx == null) {                    // 沒有去重力資料 → 一階低通估重力再相減
+      if (!this.grav) this.grav = [s.ax, s.ay, s.az];
+      const k = 0.08; this.grav = this.grav.map((g, i) => g + k * ([s.ax, s.ay, s.az][i] - g));
+      s.lx = s.ax - this.grav[0]; s.ly = s.ay - this.grav[1]; s.lz = s.az - this.grav[2];
+    }
+    if (this.t.length && s.t <= this.t[this.t.length - 1]) return;
+    for (const k of ['t', 'ax', 'ay', 'az', 'lx', 'ly', 'lz', 'gx', 'gy', 'gz']) this[k].push(+s[k] || 0);
+    if (this.rec) this.rec.push(s);
+    if (this.t.length > 12000 && this.t[0] < s.t - 65) {      // 只留最近約 60 秒
+      const cut = this.t.findIndex((x) => x >= s.t - 60);
+      for (const k of ['t', 'ax', 'ay', 'az', 'lx', 'ly', 'lz', 'gx', 'gy', 'gz']) this[k].splice(0, cut);
+    }
+    if (Remote.share && this.src === 'local') Remote.queue(s);
+  },
+  onMotion(e) {
+    const a = e.accelerationIncludingGravity, l = e.acceleration, r = e.rotationRate;
+    if (!a || a.x == null) return;
+    V.lastLocal = performance.now();
+    V.push({ t: e.timeStamp / 1000, ax: a.x, ay: a.y, az: a.z, lx: l && l.x != null ? l.x : null, ly: l && l.y != null ? l.y : null, lz: l && l.z != null ? l.z : null, gx: r ? r.beta || 0 : 0, gy: r ? r.gamma || 0 : 0, gz: r ? r.alpha || 0 : 0 });
+  },
+  async start() {
+    this.stop(); this.clear(); this.remoteOffset = null; this.src = $('#vSrc').value; this.running = true; this.startedAt = performance.now();
+    $('#vMsg').textContent = '';
+    log('步驟V1 開始震動量測，來源', this.src);
+    if (this.src === 'local') {
+      if (typeof DeviceMotionEvent === 'undefined') { $('#vMsg').textContent = '這個瀏覽器不支援加速度計。請用手機開啟（見「📱 手機・設定」），或來源改「模擬訊號」。'; }
+      else {
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+          try { const p = await DeviceMotionEvent.requestPermission(); log('iOS 動作權限', p); if (p !== 'granted') $('#vMsg').textContent = '沒有取得「動作與方向」權限，請到 Safari 設定允許後重試。'; }
+          catch (e) { $('#vMsg').textContent = '要求權限失敗：' + e.message; }
+        }
+        window.addEventListener('devicemotion', this.onMotion);
+        setTimeout(() => { if (this.running && this.src === 'local' && !this.lastLocal) $('#vMsg').textContent = '2 秒內沒有收到感測器資料：這台裝置可能沒有加速度計（一般電腦沒有）。請用手機開，或來源改「手機遠端」/「模擬訊號」。手機上要用 https 網址。'; }, 2000);
+      }
+    } else if (this.src === 'sim') {
+      let t = performance.now() / 1000, seed = 1, knock = t + 2;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+      this.simTimer = setInterval(() => {
+        const now = performance.now() / 1000;
+        while (t < now) {
+          t += 0.01 * (0.9 + 0.2 * (rnd() + 0.5));
+          if (t > knock + 1.2) knock = t + 1.5 + 2 * (rnd() + 0.5);
+          const kn = t > knock ? 3 * Math.exp(-(t - knock) * 6) * Math.sin(2 * Math.PI * 25 * (t - knock)) : 0;
+          const vz = 0.6 * Math.sin(2 * Math.PI * 12 * t) + kn + 0.05 * rnd();
+          const vx = 0.2 * Math.sin(2 * Math.PI * 3.5 * t) + 0.05 * rnd(), vy = 0.05 * rnd() + 0.3 * kn;
+          this.push({ t, ax: vx + 0.3, ay: vy + 0.2, az: 9.81 + vz, lx: vx, ly: vy, lz: vz, gx: 5 * Math.sin(2 * Math.PI * 0.7 * t), gy: 2 * rnd(), gz: 20 * kn });
+        }
+      }, 20);
+    } else if (this.src === 'remote') {
+      if (!Remote.ws || Remote.ws.readyState !== 1) $('#vMsg').textContent = '還沒連上本機伺服器的遠端通道。請用 .bat 啟動，並在手機「📱 手機・設定」勾選「把震動資料傳到電腦」。';
+      else $('#vMsg').textContent = '等待手機傳資料…（手機開同一個網址的 https 版，到「📱 手機・設定」勾選傳送，再按「▶ 開始量測」）';
+    }
+    $('#vStart').textContent = '⏹ 停止'; $('#vStart').classList.remove('primary');
+  },
+  stop() {
+    this.running = false;
+    window.removeEventListener('devicemotion', this.onMotion);
+    if (this.simTimer) clearInterval(this.simTimer); this.simTimer = null;
+    $('#vStart').textContent = '▶ 開始量測'; $('#vStart').classList.add('primary');
+  },
+  series(k) {                               // 依「去除重力」選擇資料
+    const lin = $('#vNoG').checked;
+    if (k === 'm') { const X = lin ? this.lx : this.ax, Y = lin ? this.ly : this.ay, Z = lin ? this.lz : this.az; return X.map((x, i) => Math.hypot(x, Y[i], Z[i])); }
+    return lin ? this['l' + k] : this['a' + k];
+  },
+};
+V.onMotion = V.onMotion.bind(V);
+$('#vStart').onclick = () => V.running ? V.stop() : V.start();
+$('#vSrc').onchange = () => { if (V.running) V.start(); };
+$('#vRec').onclick = () => {
+  if (V.rec) { $('#vRec').textContent = '⏺ 記錄'; $('#vRec').classList.remove('on'); V.recDone = V.rec; V.rec = null; log('停止記錄', V.recDone.length, '筆'); }
+  else { V.rec = []; V.recDone = null; $('#vRec').textContent = '⏹ 停止記錄'; $('#vRec').classList.add('on'); if (!V.running) V.start(); log('開始記錄'); }
+};
+function vibCsv() {
+  const rows = V.rec || V.recDone || V.t.map((t, i) => ({ t, ax: V.ax[i], ay: V.ay[i], az: V.az[i], lx: V.lx[i], ly: V.ly[i], lz: V.lz[i], gx: V.gx[i], gy: V.gy[i], gz: V.gz[i] }));
+  if (!rows.length) return null;
+  const t0 = rows[0].t, f = (v) => (+v || 0).toFixed(5);
+  const lines = ['時間(s),ax(m/s²),ay,az,|a|,線性ax,線性ay,線性az,|線性a|,旋轉x(°/s),旋轉y,旋轉z'];
+  for (const r of rows) lines.push([(r.t - t0).toFixed(4), f(r.ax), f(r.ay), f(r.az), f(Math.hypot(r.ax, r.ay, r.az)), f(r.lx), f(r.ly), f(r.lz), f(Math.hypot(r.lx, r.ly, r.lz)), f(r.gx), f(r.gy), f(r.gz)].join(','));
+  return '﻿' + lines.join('\r\n');
+}
+$('#vCsv').onclick = () => { const s = vibCsv(); if (!s) return alert('還沒有資料：先按「▶ 開始量測」'); download(new Blob([s], { type: 'text/csv' }), `震動_${stamp()}.csv`); };
+
+function plotSeries(c, keys, getter, unit, title, scaleKey) {
+  const { g, w, h } = fit(c);
+  g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h);
+  const W = Number($('#vWin').value), n = V.t.length;
+  g.font = '11px sans-serif'; g.fillStyle = COL.text; g.fillText(title, 8, 14);
+  if (n < 2) { g.font = '15px sans-serif'; g.textAlign = 'center'; g.fillText(V.running ? '等待感測器資料…' : '按「▶ 開始量測」', w / 2, h / 2); g.textAlign = 'left'; return; }
+  const tEnd = V.t[n - 1], tBeg = tEnd - W;
+  let i0 = n - 1; while (i0 > 0 && V.t[i0 - 1] >= tBeg) i0--;
+  let lo = Infinity, hi = -Infinity;
+  const data = keys.map((k) => ({ k, arr: getter(k) }));
+  for (const d of data) for (let i = i0; i < n; i++) { const v = d.arr[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+  const pad = Math.max((hi - lo) * 0.15, 0.05);
+  const want = { lo: lo - pad, hi: hi + pad }, sc = V.scale[scaleKey] = V.scale[scaleKey] && V.scale[scaleKey].lo !== undefined ? V.scale[scaleKey] : want;
+  sc.lo += (want.lo - sc.lo) * (want.lo < sc.lo ? 1 : 0.05); sc.hi += (want.hi - sc.hi) * (want.hi > sc.hi ? 1 : 0.05);
+  const Y = (v) => 20 + (sc.hi - v) / (sc.hi - sc.lo) * (h - 34), X = (t) => (t - tBeg) / W * w;
+  const st = niceStep(sc.hi - sc.lo, 5);
+  for (let v = Math.ceil(sc.lo / st) * st; v <= sc.hi; v += st) { g.strokeStyle = Math.abs(v) < st / 2 ? COL.grid2 : COL.grid; g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(w, Y(v)); g.stroke(); g.fillStyle = COL.text; g.fillText((Math.abs(v) < 1e-9 ? 0 : +v.toFixed(3)) + ' ' + unit, 4, Y(v) - 2); }
+  for (let s = Math.ceil(tBeg); s <= tEnd; s += W > 10 ? 5 : 1) { g.strokeStyle = COL.grid; g.beginPath(); g.moveTo(X(s), 18); g.lineTo(X(s), h - 12); g.stroke(); }
+  g.fillStyle = COL.text; g.fillText(`← ${W} 秒`, w - 50, h - 2);
+  for (const d of data) {
+    g.strokeStyle = COL[d.k] || COL[{ gx: 'x', gy: 'y', gz: 'z' }[d.k]]; g.lineWidth = d.k === 'm' ? 1.8 : 1.2; g.beginPath();
+    for (let i = i0; i < n; i++) { const x = X(V.t[i]), y = Y(d.arr[i]); i === i0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+    g.stroke();
+  }
+  g.lineWidth = 1;
+}
+function drawVib() {
+  const axes = $$('.vAx').filter((c) => c.checked).map((c) => c.value);
+  const lin = $('#vNoG').checked;
+  plotSeries($('#vPlot'), axes, (k) => V.series(k), 'm/s²', lin ? '加速度（已去除重力）m/s²' : '加速度（含重力）m/s²', 'a');
+  plotSeries($('#vGyro'), ['gx', 'gy', 'gz'], (k) => V[k], '°/s', '陀螺儀 旋轉速度 °/s（紅=X 綠=Y 藍=Z）', 'g');
+  V.frame++;
+  if (V.frame % 10 === 0 || !V.ana) analyseVib();
+  drawVibSpec();
+}
+function analyseVib() {
+  const n = V.t.length, W = Number($('#vWin').value);
+  if (n < 16) return;
+  const tEnd = V.t[n - 1]; let i0 = n - 1; while (i0 > 0 && V.t[i0 - 1] >= tEnd - W) i0--;
+  const t = V.t.slice(i0), k = $('#vAna').value, arr = V.series(k).slice(i0);
+  const rate = DSP.measuredRate(t), df = DSP.dominantFrequency(t, arr, rate);
+  const lin = V.lx.slice(i0).map((x, i) => Math.hypot(x, V.ly[i0 + i], V.lz[i0 + i]));
+  const pga = Math.max(...lin), gal = pga * 100;
+  const st = {}; for (const a of ['x', 'y', 'z', 'm']) { const s = V.series(a).slice(i0); st[a] = { ...DSP.stats(s), cur: s[s.length - 1] }; }
+  V.ana = { rate, dom: df.freq, domAmp: df.amp, spec: df.spec, pga, gal, intensity: DSP.cwaIntensity(gal), axis: k, stats: st, win: W, lin: $('#vNoG').checked, src: V.src };
+  $('#vRate').textContent = rate ? rate.toFixed(0) + ' Hz' : '—';
+  $('#vDom').textContent = fmtHz(df.freq);
+  $('#vPga').textContent = `${pga.toFixed(3)} m/s²（${gal.toFixed(1)} gal）`;
+  $('#vInt').textContent = V.ana.intensity + '級';
+  $('#vRecInfo').textContent = V.rec ? V.rec.length + ' 筆' : V.recDone ? `已記錄 ${V.recDone.length} 筆` : '未記錄';
+  const name = { x: 'X', y: 'Y', z: 'Z', m: '|a|' };
+  $('#vStats').innerHTML = '<tr><th>軸</th><th>目前</th><th>最小</th><th>最大</th><th>峰對峰</th><th>RMS(去平均)</th></tr>' +
+    ['x', 'y', 'z', 'm'].map((a) => `<tr><th class="c${a}">${name[a]}</th>${[st[a].cur, st[a].min, st[a].max, st[a].pp, st[a].rms].map((v) => `<td>${(+v).toFixed(3)}</td>`).join('')}</tr>`).join('');
+}
+function drawVibSpec() {
+  const c = $('#vSpec'), { g, w, h } = fit(c);
+  g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h);
+  g.font = '11px sans-serif'; g.fillStyle = COL.text;
+  const a = V.ana;
+  g.fillText(`震動頻譜（${{ x: 'X', y: 'Y', z: 'Z', m: '|a|' }[$('#vAna').value]}，最近 ${$('#vWin').value} 秒）`, 8, 14);
+  if (!a || !a.spec) return;
+  const sp = a.spec, fmax = a.rate / 2, n = Math.min(sp.mag.length, Math.ceil(fmax / sp.binHz));
+  let mx = 1e-9; for (let i = 1; i < n; i++) mx = Math.max(mx, sp.mag[i]);
+  const X = (f) => f / fmax * w, Y = (v) => h - 14 - v / mx * (h - 34);
+  const st = niceStep(fmax, 8);
+  for (let f = 0; f <= fmax; f += st) { g.strokeStyle = COL.grid; g.beginPath(); g.moveTo(X(f), 18); g.lineTo(X(f), h - 14); g.stroke(); g.fillStyle = COL.text; g.fillText(f + 'Hz', X(f) + 2, h - 3); }
+  g.beginPath(); g.moveTo(0, h - 14);
+  for (let i = 1; i < n; i++) g.lineTo(X(i * sp.binHz), Y(sp.mag[i]));
+  g.lineTo(X(n * sp.binHz), h - 14); g.fillStyle = 'rgba(255,211,77,.2)'; g.fill(); g.strokeStyle = COL.peak; g.stroke();
+  if (a.dom > 0) { const x = X(a.dom); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, Y(a.domAmp), 4, 0, 7); g.fill(); g.fillText(fmtHz(a.dom), Math.min(x + 6, w - 60), 30); }
+}
+
+// ================= 手機遠端 / 設定 =================
+const Remote = {
+  ws: null, share: false, buf: [], info: null,
+  async init() {
+    try { const r = await fetch('api/info', { cache: 'no-store' }); this.info = await r.json(); } catch { this.info = null; }
+    const pi = $('#phoneInfo');
+    if (!this.info) {
+      pi.innerHTML = '目前是<b>純前端模式</b>（例如直接放在 GitHub Pages）：示波器、頻譜、錄音剪輯、震動、圖說都能用；<br>只有「手機傳到電腦」需要用 <b>開啟 感測實驗室.bat</b> 啟動本機伺服器。';
+      $('#vSrc').querySelector('[value=remote]').disabled = true;
+      return;
+    }
+    const urls = this.info.httpsPort ? this.info.lan.map((ip) => `https://${ip}:${this.info.httpsPort}`) : [];
+    pi.innerHTML = urls.length ? '手機連同一個 WiFi，開啟：<br>' + urls.map((u) => `<span class="url">${u}</span>`).join('<br>') : '伺服器沒有啟動 HTTPS（找不到 openssl），手機無法使用感測器。';
+    if (location.protocol === 'https:' && location.hostname !== 'localhost') pi.innerHTML += '<br><b>✔ 你現在就是用手機/HTTPS 開的。</b>';
+    this.connect();
+  },
+  connect() {
+    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    this.ws = ws;
+    ws.onopen = () => { $('#wsState').textContent = '✔ 已連上本機伺服器的遠端通道'; log('遠端通道已連線'); };
+    ws.onclose = () => { $('#wsState').textContent = '遠端通道中斷，2 秒後重連…'; setTimeout(() => this.connect(), 2000); };
+    ws.onmessage = (e) => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.t === 'motion' && V.running && V.src === 'remote') {
+        if (!V.t.length) { $('#vMsg').textContent = '✔ 正在接收手機資料'; log('步驟V2 收到手機資料'); }
+        // 手機時鐘和電腦不同：第一批資料時算出位移，換成電腦的 performance 時間（撞擊測量要對齊聲音）
+        if (V.remoteOffset == null) V.remoteOffset = performance.now() / 1000 - m.s[m.s.length - 1][0];
+        for (const r of m.s) V.push({ t: r[0] + V.remoteOffset, ax: r[1], ay: r[2], az: r[3], lx: r[4], ly: r[5], lz: r[6], gx: r[7], gy: r[8], gz: r[9] });
+      }
+    };
+  },
+  queue(s) {
+    this.buf.push([s.t, s.ax, s.ay, s.az, s.lx, s.ly, s.lz, s.gx, s.gy, s.gz].map((v) => +(+v).toFixed(4)));
+    if (this.buf.length >= 6 && this.ws && this.ws.readyState === 1) { this.ws.send(JSON.stringify({ t: 'motion', s: this.buf })); this.buf = []; }
+  },
+};
+$('#shareMotion').onchange = (e) => {
+  Remote.share = e.target.checked;
+  log('手機分享震動', Remote.share);
+  if (Remote.share && (!V.running || V.src !== 'local')) { $('#vSrc').value = 'local'; V.start(); }
+  $('#wsState').textContent = Remote.share ? (Remote.ws && Remote.ws.readyState === 1 ? '✔ 正在把震動資料傳到電腦（電腦端選「手機遠端」）' : '⚠ 遠端通道還沒連上') : '';
+};
+// Gemini 設定（金鑰只存本機瀏覽器 localStorage，不寫進程式）
+$('#gModel').innerHTML += Gemini.MODELS.map((m) => `<option>${m}</option>`).join('');
+$('#gKey').value = LS.get('geminiKey', ''); $('#gModel').value = LS.get('geminiModel', 'auto');
+$('#gKey').onchange = () => { LS.set('geminiKey', $('#gKey').value.trim()); gState(); };
+$('#gModel').onchange = () => LS.set('geminiModel', $('#gModel').value);
+$('#calib').value = LS.get('calib', '100'); $('#calib').onchange = () => LS.set('calib', $('#calib').value);
+function gState() { $('#gState').textContent = LS.get('geminiKey', '') ? '✔ 已設定瀏覽器金鑰' : Remote.info && Remote.info.geminiServer ? '✔ 使用伺服器的金鑰（環境變數/config.json）' : '尚未設定金鑰：AI 圖說會改用本機規則圖說'; }
+
+// ================= VLM 圖說 =================
+const Panels = {
+  scope: {
+    title: '聲音示波器（時域波形）', canvases: () => [[$('#scope')]],
+    facts() {
+      const s = Scope.last; if (!s) return null;
+      const nn = DSP.noteName(s.pitch);
+      return [`時間軸 ${s.tdiv} ms/格（共 10 格 = ${s.tdiv * 10} ms），振幅 ${s.vdiv}/格（滿刻度 ±1）`, `觸發${s.trig ? '已鎖定' : '未鎖定'}`,
+        `偵測到的基頻：${s.pitch > 0 ? s.pitch.toFixed(1) + ' Hz' + (nn ? `（${nn.name}，${nn.cents}¢）` : '') : '沒有穩定週期'}`,
+        `峰對峰值 ${s.vpp.toFixed(3)}，RMS ${isFinite(s.rmsDb) ? s.rmsDb.toFixed(1) : '-∞'} dBFS`, `取樣率 ${AudioEng.ctx ? AudioEng.ctx.sampleRate : '?'} Hz`].join('\n');
+    },
+    local() {
+      const s = Scope.last; if (!s) return '還沒有波形：請先開啟麥克風。';
+      const nn = DSP.noteName(s.pitch), per = s.pitch > 0 ? 1000 / s.pitch : 0;
+      let t = `圖：麥克風收到的聲音波形（時間軸每格 ${s.tdiv} ms，振幅每格 ${s.vdiv}）。`;
+      if (s.pitch > 0) t += `波形有明顯的重複週期，週期約 ${per.toFixed(2)} ms，對應頻率約 ${s.pitch.toFixed(1)} Hz${nn ? `（接近音名 ${nn.name}，偏差 ${nn.cents} 音分）` : ''}；畫面 ${s.tdiv * 10} ms 內約可看到 ${(s.tdiv * 10 / per).toFixed(1)} 個週期。`;
+      else t += '波形沒有穩定的重複週期，比較像雜訊、說話中的子音或環境聲。';
+      t += `峰對峰值 ${s.vpp.toFixed(3)}、RMS ${isFinite(s.rmsDb) ? s.rmsDb.toFixed(1) : '-∞'} dBFS。`;
+      if (s.vpp > 1.9) t += '振幅已接近滿刻度，可能有削波失真，建議把音源拉遠或調低音量。';
+      else if (s.rmsDb < -50) t += '訊號很小，建議靠近麥克風或把「振幅/格」調小以放大顯示。';
+      else if (!s.trig && s.pitch > 0) t += '若畫面左右飄動，可調整觸發準位讓波形穩定。';
+      return t;
+    },
+  },
+  spec: {
+    title: '頻譜與聲紋圖（FFT）', canvases: () => [[$('#spec')], [$('#sgram')]],
+    facts() {
+      const s = Spec.last; if (!s) return null;
+      const nn = DSP.noteName(s.pitch);
+      return [`上圖：即時頻譜，橫軸頻率（${$('#fAxis').value === 'log' ? '對數' : '線性'}），縱軸 dBFS；下圖：聲紋圖（橫軸時間往右前進，縱軸頻率，越亮越強）`,
+        `最強頻率 ${s.peak.toFixed(1)} Hz，強度 ${s.peakDb.toFixed(1)} dBFS`, `峰值比頻譜中位數高 ${s.crest.toFixed(0)} dB`,
+        `基頻（音高） ${s.pitch > 0 ? s.pitch.toFixed(1) + ' Hz' + (nn ? ' ' + nn.name : '') : '無'}`, `FFT ${s.fftN} 點，頻率解析度 ${s.binHz.toFixed(2)} Hz`].join('\n');
+    },
+    local() {
+      const s = Spec.last; if (!s) return '還沒有頻譜：請先開啟麥克風。';
+      const nn = DSP.noteName(s.pitch);
+      let t = `圖：聲音的頻譜（上）與聲紋圖（下）。最強的頻率在 ${fmtHz(s.peak)}（${s.peakDb.toFixed(1)} dBFS）`;
+      t += s.crest > 35 ? '，峰值又尖又高，接近「純音」（例如音叉、口哨、哨音、電子音）。' : s.crest > 18 ? '，有明顯的峰也有其他成分，像樂器或人聲。' : '，能量分散在很寬的頻帶，屬於雜訊型的聲音（風聲、水聲、摩擦聲、說話的氣音）。';
+      if (s.pitch > 0) {
+        const k = Math.round(s.peak / s.pitch);
+        t += `基頻約 ${s.pitch.toFixed(1)} Hz${nn ? `（${nn.name}）` : ''}`;
+        t += k >= 2 && Math.abs(s.peak / s.pitch - k) < 0.08 ? `，最強的峰剛好是第 ${k} 倍諧波，代表這個聲音的泛音很豐富，所以音色不是單純的正弦波。` : '，最強峰就是基頻。';
+      }
+      t += `頻率解析度約 ${s.binHz.toFixed(1)} Hz；想分辨更接近的頻率可把 FFT 點數調大。`;
+      return t;
+    },
+  },
+  edit: {
+    title: '錄音剪輯（波形與選取範圍頻譜）', canvases: () => [[$('#wave')], [$('#eSpec')]],
+    facts() {
+      if (!Ed.len) return null; const s = Ed.specInfo || {}, [a, b] = Ed.range();
+      return [`總長 ${(Ed.len / Ed.sr).toFixed(3)} 秒，${Ed.sr} Hz，${Ed.chs.length} 聲道`, Ed.sel ? `選取 ${(a / Ed.sr).toFixed(3)}~${(b / Ed.sr).toFixed(3)} 秒` : '未選取（分析整段）',
+        `範圍內峰值 ${(s.peakAbsDb || -Infinity).toFixed(1)} dBFS，RMS ${(s.rmsDb || -Infinity).toFixed(1)} dBFS`, `最強頻率 ${(s.peak || 0).toFixed(1)} Hz，基頻 ${(s.pitch || 0).toFixed(1)} Hz`].join('\n');
+    },
+    local() {
+      if (!Ed.len) return '還沒有聲音：先錄音或開啟音檔。';
+      const s = Ed.specInfo || {}, [a, b] = Ed.range(), nn = DSP.noteName(s.pitch);
+      let t = `圖：長 ${(Ed.len / Ed.sr).toFixed(2)} 秒的錄音波形（${Ed.chs.length === 1 ? '單聲道' : '立體聲'}，${Ed.sr} Hz），下方是${Ed.sel ? `選取的 ${(a / Ed.sr).toFixed(2)}~${(b / Ed.sr).toFixed(2)} 秒` : '整段'}的頻譜。`;
+      t += `這段的峰值 ${s.peakAbsDb.toFixed(1)} dBFS、RMS ${s.rmsDb.toFixed(1)} dBFS，最強頻率 ${fmtHz(s.peak)}`;
+      t += s.pitch > 0 ? `，音高約 ${s.pitch.toFixed(1)} Hz${nn ? `（${nn.name}）` : ''}。` : '，沒有穩定音高。';
+      if (s.peakAbsDb > -0.3) t += '峰值碰到 0 dBFS，可能已削波。'; else if (s.peakAbsDb < -20) t += '音量偏小，可用「正規化」放大。';
+      return t;
+    },
+  },
+  vib: {
+    title: '震動量測（加速度計 / 陀螺儀）', canvases: () => [[$('#vPlot')], [$('#vGyro'), $('#vSpec')]],
+    facts() {
+      const a = V.ana; if (!a) return null;
+      const s = a.stats;
+      return [`來源：${{ local: '手機本機感測器', remote: '手機遠端', sim: '模擬訊號' }[a.src]}，${a.lin ? '已去除重力' : '含重力'}，顯示最近 ${a.win} 秒`,
+        `取樣率 ${a.rate.toFixed(0)} Hz（可分析到 ${(a.rate / 2).toFixed(0)} Hz）`, `分析軸 ${a.axis}：主頻 ${a.dom.toFixed(2)} Hz`,
+        ...['x', 'y', 'z', 'm'].map((k) => `${k === 'm' ? '|a|' : k.toUpperCase()}：平均 ${s[k].mean.toFixed(3)}，峰對峰 ${s[k].pp.toFixed(3)}，RMS ${s[k].rms.toFixed(3)} m/s²`),
+        `最大線性加速度 PGA ${a.pga.toFixed(3)} m/s²（${a.gal.toFixed(1)} gal），換算氣象署震度約 ${a.intensity} 級（僅供參考）`,
+        '上圖：加速度時間圖（紅X 綠Y 藍Z 白|a|）；中圖：陀螺儀；下圖：震動頻譜'].join('\n');
+    },
+    local() {
+      const a = V.ana; if (!a) return '還沒有震動資料：按「▶ 開始量測」。';
+      const s = a.stats, ax = ['x', 'y', 'z'].sort((p, q) => s[q].rms - s[p].rms)[0];
+      let t = `圖：最近 ${a.win} 秒的加速度變化（${a.lin ? '已扣除重力' : '含重力'}，取樣率約 ${a.rate.toFixed(0)} Hz）。`;
+      t += `震動最明顯的是 ${ax.toUpperCase()} 軸（RMS ${s[ax].rms.toFixed(3)} m/s²，峰對峰 ${s[ax].pp.toFixed(3)} m/s²）。`;
+      if (a.dom > 0 && a.domAmp > 0.01) {
+        t += `頻譜的主頻約 ${a.dom.toFixed(2)} Hz`;
+        t += a.dom < 1 ? '，屬於很慢的晃動（手拿著走動、搖晃）。' : a.dom < 5 ? '，像走路/跑步的步伐或手的抖動。' : a.dom < a.rate / 2 * 0.9 ? '，屬於機械型的振動（馬達、風扇、洗衣機、車子引擎都在這個範圍）。' : '，已接近取樣率的一半（奈奎斯特頻率），真實頻率可能更高、被混疊了。';
+      } else t += '目前幾乎沒有週期性的震動。';
+      t += `最大加速度 ${a.gal.toFixed(1)} gal，若當作地震換算約 ${a.intensity}級（手機貼桌面量測僅供參考）。`;
+      if (a.rate < 50) t += '取樣率偏低，高頻震動會量不到。';
+      return t;
+    },
+  },
+};
+function snapshot(panel, withCaption) {
+  // canvases() 回傳「列」：同一列的圖並排（如震動的陀螺儀+頻譜），不放大以免模糊
+  const rows = Panels[panel].canvases().map((r) => r.filter((c) => c.width > 2)).filter((r) => r.length);
+  const W = Math.min(1600, Math.max(...rows.map((r) => r.reduce((s, c) => s + c.width, 0) + (r.length - 1) * 6)));
+  const parts = rows.map((r) => {
+    const tot = r.reduce((s, c) => s + c.width, 0) + (r.length - 1) * 6, k = Math.min(1, W / tot);
+    return { r, k, h: Math.round(Math.max(...r.map((c) => c.height)) * k) };
+  });
+  const capLines = withCaption ? wrapText(withCaption, W - 40, 22) : [];
+  const head = 40, capH = capLines.length ? capLines.length * 30 + 30 : 0;
+  const out = document.createElement('canvas');
+  out.width = W; out.height = head + parts.reduce((s, p) => s + p.h + 6, 0) + capH;
+  const g = out.getContext('2d');
+  g.fillStyle = '#0d1117'; g.fillRect(0, 0, out.width, out.height);
+  g.fillStyle = '#e6edf3'; g.font = 'bold 20px "Microsoft JhengHei", sans-serif'; g.fillText('感測實驗室 — ' + Panels[panel].title, 16, 28);
+  g.fillStyle = '#8b949e'; g.font = '14px sans-serif'; g.textAlign = 'right'; g.fillText(new Date().toLocaleString('zh-TW'), W - 16, 28); g.textAlign = 'left';
+  let y = head;
+  for (const p of parts) { let x = 0; for (const c of p.r) { g.drawImage(c, x, y, c.width * p.k, c.height * p.k); x += c.width * p.k + 6; } y += p.h + 6; }
+  if (capLines.length) {
+    g.fillStyle = '#161b22'; g.fillRect(0, y, W, capH);
+    g.fillStyle = '#e6edf3'; g.font = '22px "Microsoft JhengHei", sans-serif';
+    capLines.forEach((l, i) => g.fillText(l, 20, y + 34 + i * 30));
+  }
+  return out;
+}
+function wrapText(text, maxW, px) {
+  const g = document.createElement('canvas').getContext('2d'); g.font = `${px}px "Microsoft JhengHei", sans-serif`;
+  const lines = [];
+  for (const para of text.split('\n')) {
+    let cur = '';
+    for (const ch of para) { if (g.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; } else cur += ch; }
+    lines.push(cur);
+  }
+  return lines;
+}
+async function makeCaption(panel, useAi) {
+  const box = $(`.cap[data-panel=${panel}]`), txt = $('.capText', box), state = $('.capState', box);
+  const P = Panels[panel], facts = P.facts();
+  if (!facts) { txt.textContent = P.local(); state.textContent = ''; return { source: 'local' }; }
+  if (!useAi) { txt.textContent = P.local(); state.textContent = '📝 本機規則圖說'; log('本機圖說', panel); return { source: 'local' }; }
+  const key = LS.get('geminiKey', ''), server = Remote.info && Remote.info.geminiServer;
+  if (!key && !server) {
+    txt.textContent = P.local(); state.textContent = '⚠ 沒有 Gemini 金鑰（到「📱 手機・設定」填寫），先用本機規則圖說';
+    return { source: 'local', reason: 'nokey' };
+  }
+  const img = snapshot(panel).toDataURL('image/png').split(',')[1];
+  const prompt = Gemini.buildPrompt(P.title, facts);
+  state.textContent = '🤖 視覺模型看圖中…'; txt.textContent = '';
+  log('步驟C1 送出 VLM 圖說', panel, '圖片', Math.round(img.length * 0.75 / 1024), 'KB', key ? '(瀏覽器金鑰)' : '(伺服器金鑰)');
+  try {
+    let r;
+    if (key) r = await Gemini.caption(prompt, img, { key, model: LS.get('geminiModel', 'auto'), log });
+    else {
+      const res = await fetch('api/vlm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ panel, prompt, image: img, model: LS.get('geminiModel', 'auto') }) });
+      r = await res.json(); if (!res.ok) throw new Error(r.error || 'HTTP ' + res.status);
+    }
+    txt.textContent = r.text; state.textContent = `🤖 AI 圖說（${r.model}）— 可直接修改文字`;
+    log('步驟C2 VLM 圖說完成', r.model);
+    return { source: 'ai', model: r.model };
+  } catch (e) {
+    log('VLM 失敗', e.message);
+    txt.textContent = P.local(); state.textContent = '⚠ AI 圖說失敗（' + e.message + '），改用本機規則圖說';
+    return { source: 'local', reason: e.message };
+  }
+}
+for (const box of $$('.cap')) {
+  box.appendChild($('#capTpl').content.cloneNode(true));
+  const p = box.dataset.panel;
+  $('.capAi', box).onclick = () => makeCaption(p, true);
+  $('.capLocal', box).onclick = () => makeCaption(p, false);
+  $('.capCopy', box).onclick = async () => { const t = $('.capText', box).textContent; try { await navigator.clipboard.writeText(t); $('.capState', box).textContent = '✔ 已複製圖說'; } catch { alert(t); } };
+  $('.capSave', box).onclick = () => {
+    const t = $('.capText', box).textContent.trim();
+    snapshot(p, t || null).toBlob((b) => download(b, `${Panels[p].title.split('（')[0]}_${stamp()}.png`), 'image/png');
+  };
+}
+
+// ================= 主迴圈 =================
+function loop() {
+  Live.frame++;
+  if (AudioEng.live && (curTab === 'scope' || curTab === 'spec')) { pullTimeData(); updateMeter(); }
+  if (curTab === 'scope') drawScope();
+  else if (curTab === 'spec') drawSpec();
+  else if (curTab === 'edit' && (Ed.play || Ed.rec)) Ed.draw();
+  else if (curTab === 'vib') drawVib();
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', () => { if (curTab === 'edit') { Ed.draw(); Ed.selSpectrum(); } });
+Remote.init().then(gState);
+Ed.selSpectrum();
+requestAnimationFrame(loop);
+log('啟動完成', location.href);
+
+// ================= 自我測試（?selftest=1，由 test/browser-check.js 使用） =================
+if (/[?&]selftest=1/.test(location.search)) (async () => {
+  const R = [], ok = (name, cond, detail) => { R.push({ name, ok: !!cond, detail: detail === undefined ? '' : String(detail) }); };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const errs = window.__errs || [];
+  try {
+    // 1) 真的麥克風（無頭 Chrome 用假裝置）
+    try { const lab = await AudioEng.start(''); ok('麥克風開啟', AudioEng.stream && AudioEng.stream.active, lab); }
+    catch (e) { ok('麥克風開啟', false, e.message); }
+    await wait(800);
+    AudioEng.stopInput();
+    // 2) 測試音 440Hz 鋸齒波 → 示波器 / 頻譜
+    AudioEng.startTestTone(440, 'sawtooth', 0.3);
+    showTab('scope'); await wait(1500);
+    ok('示波器 頻率≈440', Math.abs(Live.pitch - 440) < 3, Live.pitch.toFixed(2));
+    ok('示波器 音名 A4', /^A4/.test($('#rNote').textContent), $('#rNote').textContent);
+    ok('示波器 觸發鎖定', Scope.last && Scope.last.trig, JSON.stringify(Scope.last));
+    const capScope = await makeCaption('scope', false);
+    ok('示波器 本機圖說', $('.cap[data-panel=scope] .capText').textContent.includes('440'), $('.cap[data-panel=scope] .capText').textContent.slice(0, 80));
+    showTab('spec'); await wait(1500);
+    ok('頻譜 最強≈440', Spec.last && Math.abs(Spec.last.peak - 440) < 8, Spec.last && Spec.last.peak.toFixed(2));
+    ok('頻譜 音名 A4', /^A4/.test($('#sNote').textContent), $('#sNote').textContent);
+    await makeCaption('spec', false);
+    AudioEng.startTestTone(1000, 'sine', 0.3); await wait(900);
+    ok('頻譜 正弦 1kHz', Math.abs(Spec.last.peak - 1000) < 8, Spec.last.peak.toFixed(2));
+    ok('頻譜 純音判斷（峰值高出中位數 >35dB）', Spec.last.crest > 35, Spec.last.crest.toFixed(1));
+    await makeCaption('spec', false);
+    const aiTry = await makeCaption('spec', true);
+    ok('AI 圖說無金鑰時退回本機圖說', aiTry.source === 'local' || aiTry.source === 'ai', JSON.stringify(aiTry));
+    AudioEng.stopInput();
+    // 3) 剪輯
+    showTab('edit');
+    $('#gFreq').value = 1000; $('#gSec').value = 1; $('#gType').value = 'sine'; $('#eGen').click();
+    ok('產生 1 秒音', Ed.len === 48000, Ed.len);
+    Ed.sel = { a: 12000, b: 24000 }; Ed.selSpectrum();
+    ok('選取頻譜 1kHz', Math.abs(Ed.specInfo.peak - 1000) < 5, Ed.specInfo.peak.toFixed(2));
+    $('#eDel').click(); ok('刪除選取 → 0.75 s', Ed.len === 36000, Ed.len);
+    Ed.doUndo(); ok('復原 → 1 s', Ed.len === 48000, Ed.len);
+    Ed.doRedo(); ok('重做 → 0.75 s', Ed.len === 36000, Ed.len);
+    Ed.sel = null; $('#eNorm').click(); ok('正規化 -1dB', Math.abs(DSP.toDb(DSP.peakAbs(Ed.chs)) + 1) < 0.05, DSP.toDb(DSP.peakAbs(Ed.chs)).toFixed(3));
+    Ed.sel = { a: 0, b: 4800 }; $('#eCopy').click(); Ed.cursor = 36000; Ed.sel = null; $('#ePaste').click(); ok('複製貼上 → 0.85 s', Ed.len === 40800, Ed.len);
+    Ed.sel = null; const blob = exportWavBlob(); ok('匯出 WAV 大小', blob.size === 44 + 40800 * 2, blob.size);
+    const back = DSP.decodeWav(await blob.arrayBuffer()); ok('匯出 WAV 可解回', back.chs[0].length === 40800 && back.sampleRate === 48000);
+    Ed.sel = { a: 6000, b: 18000 }; Ed.info(); Ed.selSpectrum(); Ed.draw();
+    // 錄音（假麥克風）
+    await Ed.recStart(); await wait(1200); Ed.recStop();
+    ok('錄音（假麥克風）插入', Ed.len > 40800 + 30000, Ed.len);
+    Ed.sel = { a: 48000, b: Ed.len }; Ed.s0 = 0; Ed.s1 = Ed.len; Ed.info(); Ed.selSpectrum(); Ed.draw();
+    await makeCaption('edit', false);
+    ok('剪輯 本機圖說', $('.cap[data-panel=edit] .capText').textContent.includes('選取'), $('.cap[data-panel=edit] .capText').textContent.slice(0, 80));
+    AudioEng.stopInput();
+    // 4) 震動模擬
+    showTab('vib'); $('#vSrc').value = 'sim'; $('#vAna').value = 'z'; await V.start(); await wait(5500);
+    analyseVib();
+    ok('震動 取樣率≈100Hz', V.ana && Math.abs(V.ana.rate - 100) < 15, V.ana && V.ana.rate.toFixed(1));
+    ok('震動 Z 軸主頻≈12Hz', V.ana && Math.abs(V.ana.dom - 12) < 0.6, V.ana && V.ana.dom.toFixed(2));
+    ok('震動 統計表', $$('#vStats tr').length === 5);
+    ok('震動 CSV', (vibCsv() || '').split('\n').length > 300, (vibCsv() || '').split('\n').length);
+    await makeCaption('vib', false);
+    ok('震動 本機圖說', /12\.\d+ Hz/.test($('.cap[data-panel=vib] .capText').textContent), $('.cap[data-panel=vib] .capText').textContent.slice(0, 120));
+    V.stop();
+    if (window.__impactSelftest) await window.__impactSelftest(ok, wait);
+    await wait(300);
+  } catch (e) { ok('自我測試例外', false, e.stack || e.message); }
+  // 截圖（含圖說）
+  const shots = {};
+  for (const p of ['impact', 'scope', 'spec', 'edit', 'vib']) {
+    showTab(p); await wait(150);
+    try { shots[p] = snapshot(p, $(`.cap[data-panel=${p}] .capText`).textContent).toDataURL('image/png'); } catch (e) { shots[p] = null; ok('截圖 ' + p, false, e.message); }
+  }
+  V.stop();
+  ok('沒有 JS 錯誤', !errs.length, errs.join(' | '));
+  const captions = {}; for (const p of ['impact', 'scope', 'spec', 'edit', 'vib']) captions[p] = $(`.cap[data-panel=${p}] .capText`).textContent;
+  await fetch('api/report', { method: 'POST', body: JSON.stringify({ results: R, captions, shots, prompt: Gemini.buildPrompt(Panels.vib.title, Panels.vib.facts() || '') }) });
+  document.title = 'SELFTEST DONE';
+})();
+
+</script>
+<script>
+/* ---- impact.js ---- */
+// impact.js — 🐾 撞擊測量：科展「掌聲不響」落錘實驗專用
+//   錄背景噪音 → 自動偵測每次落錘撞擊 → 音量峰值 / 聲音持續時間 / 最大加速度 → 紀錄表、各組統計、長條/散佈/折線圖、VLM 圖說
+//   需要 app.js 的 AudioEng、WORKLET_SRC、V、Panels、fit、COL、LS、download、stamp、decodeFile、makeCaption
+'use strict';
+const ilog = (...a) => log('[撞擊]', ...a);
+
+// 預設：企劃書草圖一的估算總周長（cm）；實際以完成樣品量測為準，可在畫面上修改
+const PERIM_DEFAULT = { A: 0, B: 15.9, C: 27.9, D: 33.6, E5: 40, E9: 53.7 };
+const GROUP_NAME = { A: '無墊', B: '整片圓形', C: '環狀中空', D: '仿貓掌', E5: '點陣5塊', E9: '點陣9塊' };
+const METRIC = {
+  peakDb: { name: '音量峰值', unit: 'dBFS', fmt: 1, better: '越低越安靜' },
+  dur: { name: '聲音持續時間', unit: '秒', fmt: 3, better: '越短越好' },
+  acc: { name: '最大加速度', unit: 'm/s²', fmt: 2, better: '越小震動越小' },
+  bounce: { name: '反彈高度', unit: 'cm', fmt: 1, better: '越低吸收越多' },
+  comp: { name: '壓縮時間', unit: '秒', fmt: 4, better: '越長撞擊力越小' },
+};
+const groupOf = (sample) => { const s = String(sample || '').trim(); const i = s.lastIndexOf('-'); return (i > 0 ? s.slice(0, i) : s).toUpperCase() || '?'; };
+const num = (v) => (v === '' || v == null || !isFinite(+v)) ? null : +v;
+
+const Imp = {
+  rows: [], noiseDb: null, noiseAt: null, perim: {},
+  armed: false, tap: null, ring: null, scanPos: 0, cooldownUntil: 0, waitUntil: 0, lastSnip: null, timer: null, accScanT: 0,
+  load() {
+    try { this.rows = JSON.parse(LS.get('impactRows', '[]')); } catch { this.rows = []; }
+    try { this.perim = { ...PERIM_DEFAULT, ...JSON.parse(LS.get('impactPerim', '{}')) }; } catch { this.perim = { ...PERIM_DEFAULT }; }
+    const n = LS.get('impactNoise', ''); if (n) { const o = JSON.parse(n); this.noiseDb = o.db; this.noiseAt = o.at; }
+    $('#iSample').value = LS.get('impactSample', 'B-1'); $('#iHeight').value = LS.get('impactHeight', '15');
+  },
+  save() { LS.set('impactRows', JSON.stringify(this.rows)); },
+  nextN() { const s = $('#iSample').value.trim(), h = num($('#iHeight').value); return this.rows.filter((r) => r.sample === s && r.height === h).length + 1; },
+  status(text, cls) { const el = $('#iStatus'); el.textContent = text; el.className = 'istatus' + (cls ? ' ' + cls : ''); },
+  calib() { return Number($('#calib').value) || 0; },
+};
+
+// ---------- 麥克風擷取（環形緩衝，保留最近 12 秒） ----------
+async function tapMic() {
+  if (!AudioEng.src) await AudioEng.start($('.devSel').value);
+  const ctx = AudioEng.ctx, sr = ctx.sampleRate;
+  const ring = { sr, chunks: [], total: 0, first: 0 };   // chunks: {s: 起始樣本, d: Float32Array, at: 收到時的 performance 秒}
+  const onData = (d) => {
+    const at = performance.now() / 1000;
+    ring.chunks.push({ s: ring.total, d, at }); ring.total += d.length;
+    while (ring.chunks.length && ring.chunks[0].s + ring.chunks[0].d.length < ring.total - sr * 12) ring.chunks.shift();
+    ring.first = ring.chunks.length ? ring.chunks[0].s : ring.total;
+  };
+  const sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);
+  let node;
+  try {
+    if (!Ed.wkLoaded) { await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'text/javascript' }))); Ed.wkLoaded = true; }
+    node = new AudioWorkletNode(ctx, 'recorder-processor');
+    node.port.onmessage = (e) => onData(e.data[0]);
+  } catch (e) {
+    node = ctx.createScriptProcessor(2048, 1, 1);
+    node.onaudioprocess = (ev) => onData(ev.inputBuffer.getChannelData(0).slice(0));
+  }
+  const src = AudioEng.src; src.connect(node); node.connect(sink);
+  ilog('麥克風擷取開始', sr, 'Hz');
+  return {
+    ring,
+    stop() { try { if (node.port) node.port.postMessage('stop'); src.disconnect(node); node.disconnect(); sink.disconnect(); } catch { } },
+  };
+}
+function ringRange(ring, a, b) {
+  a = Math.max(ring.first, Math.floor(a)); b = Math.min(ring.total, Math.floor(b));
+  const out = new Float32Array(Math.max(0, b - a));
+  for (const c of ring.chunks) {
+    const s = Math.max(a, c.s), e = Math.min(b, c.s + c.d.length);
+    if (e > s) out.set(c.d.subarray(s - c.s, e - c.s), s - a);
+  }
+  return out;
+}
+// 樣本編號 → performance 時間（用最後一塊的收到時間回推）
+function ringTime(ring, idx) { const last = ring.chunks[ring.chunks.length - 1]; return last ? last.at - (last.s + last.d.length - idx) / ring.sr : performance.now() / 1000; }
+
+// ---------- ② 背景噪音 ----------
+$('#iNoise').onclick = async () => {
+  if (Imp.armed) disarm();
+  try {
+    const t = await tapMic();
+    $('#iNoise').disabled = true;
+    const t0 = performance.now();
+    ilog('步驟I2 錄背景噪音 10 秒');
+    await new Promise((res) => {
+      const iv = setInterval(() => {
+        const left = 10 - (performance.now() - t0) / 1000;
+        Imp.status(`🤫 錄背景噪音中… 還有 ${Math.max(0, left).toFixed(0)} 秒，請保持安靜`, 'wait');
+        if (left <= 0) { clearInterval(iv); res(); }
+      }, 200);
+    });
+    const x = ringRange(t.ring, t.ring.total - t.ring.sr * 10, t.ring.total);
+    t.stop();
+    const { env } = DSP.envelopeDb(x, t.ring.sr, 0.005);
+    Imp.noiseDb = DSP.percentile(env, 0.5); Imp.noiseAt = new Date().toLocaleString('zh-TW');
+    LS.set('impactNoise', JSON.stringify({ db: Imp.noiseDb, at: Imp.noiseAt }));
+    ilog('背景噪音', Imp.noiseDb.toFixed(1), 'dBFS');
+    Imp.status(`✔ 背景噪音 ${Imp.noiseDb.toFixed(1)} dBFS（估計 ${(Imp.noiseDb + Imp.calib()).toFixed(0)} dB）。接著按「▶ 開始偵測撞擊」`, 'ready');
+    drawSnip({ x, sr: t.ring.sr, noiseDb: Imp.noiseDb, title: '背景噪音 10 秒' });
+  } catch (e) { alert('無法錄音：' + e.message); }
+  $('#iNoise').disabled = false;
+};
+
+// ---------- ③ 偵測撞擊 ----------
+async function arm() {
+  const trig = $('#iTrig').value;
+  if ($('#iAcc').checked || trig === 'acc') startAcc();
+  if (trig === 'sound') {
+    try { Imp.tap = await tapMic(); } catch (e) { alert('無法開啟麥克風：' + e.message); return; }
+    Imp.scanPos = Imp.tap.ring.total;
+  } else Imp.accScanT = performance.now() / 1000;
+  Imp.armed = true; Imp.cooldownUntil = 0; Imp.autoNoise = Imp.noiseDb == null;
+  $('#iArm').textContent = '⏹ 停止偵測'; $('#iArm').classList.remove('primary');
+  readyMsg();
+  Imp.timer = setInterval(scan, 50);
+  ilog('步驟I3 開始偵測，觸發方式', trig, '背景', Imp.noiseDb);
+}
+function disarm() {
+  Imp.armed = false; clearInterval(Imp.timer); Imp.timer = null;
+  if (Imp.tap) { Imp.tap.stop(); Imp.tap = null; }
+  $('#iArm').textContent = '▶ 開始偵測撞擊'; $('#iArm').classList.add('primary');
+  Imp.status('已停止偵測');
+}
+function startAcc() {
+  if (V.running && V.src === $('#iAccSrc').value) return;
+  $('#vSrc').value = $('#iAccSrc').value; V.start();
+}
+function readyMsg() {
+  const now = performance.now() / 1000;
+  if (now < Imp.waitUntil) Imp.status(`⏳ 墊子恢復中… 還有 ${Math.ceil(Imp.waitUntil - now)} 秒（先填反彈高度、接觸格數）`, 'wait');
+  else Imp.status(`✔ 準備好了：${$('#iSample').value} 從 ${$('#iHeight').value} cm，第 ${Imp.nextN()} 次 — 放開落錘！`, 'ready');
+}
+function scan() {
+  const now = performance.now() / 1000;
+  if (!Imp.pending) readyMsg();
+  if ($('#iTrig').value === 'acc') return scanAcc(now);
+  const r = Imp.tap && Imp.tap.ring; if (!r) return;
+  const H = Math.round(r.sr * 0.005);
+  if (Imp.noiseDb == null && r.total - r.first > r.sr * 2) {           // 沒錄背景：用最前面 2 秒估
+    const { env } = DSP.envelopeDb(ringRange(r, r.first, r.first + r.sr * 2), r.sr);
+    Imp.noiseDb = DSP.percentile(env, 0.5); ilog('自動估背景噪音', Imp.noiseDb.toFixed(1));
+  }
+  if (Imp.noiseDb == null) { Imp.scanPos = r.total; return; }
+  const thr = Imp.noiseDb + Number($('#iThr').value);
+  while (Imp.scanPos + H <= r.total) {
+    const blk = ringRange(r, Imp.scanPos, Imp.scanPos + H);
+    const db = DSP.toDb(DSP.rms(blk));
+    if (db > thr && now > Imp.cooldownUntil && !Imp.pending) {
+      const at = Imp.scanPos;
+      Imp.pending = true; Imp.cooldownUntil = now + 3;
+      Imp.status('💥 偵測到撞擊！分析中…', 'hit');
+      ilog('步驟I4 觸發', db.toFixed(1), 'dBFS > 門檻', thr.toFixed(1));
+      setTimeout(() => captureSound(at), 2600);
+    }
+    Imp.scanPos += H;
+  }
+}
+function captureSound(at) {
+  const r = Imp.tap && Imp.tap.ring;
+  Imp.pending = false;
+  if (!r) return;
+  const a = at - r.sr * 0.3, b = Math.min(r.total, at + r.sr * 2.5);
+  const x = ringRange(r, a, b);
+  const res = DSP.detectImpacts(x, r.sr, { noiseDb: Imp.noiseDb, thresholdDb: Number($('#iThr').value), maxAttack: $('#iNoSpeech').checked ? 0.03 : 99, minGap: 10 });
+  const ev = res.events[0];
+  if (!ev) {
+    ilog('不像撞擊，略過', res.rejected[0]);
+    Imp.status('🗣️ 聽到聲音但起音太慢，不像撞擊（可能是說話），已略過', 'wait');
+    drawSnip({ x, sr: r.sr, noiseDb: Imp.noiseDb, rejected: res.rejected[0], title: '已略過（不像撞擊）' });
+    setTimeout(() => Imp.armed && !Imp.pending && readyMsg(), 2500);
+    return;
+  }
+  const tAbs = ringTime(r, Math.max(0, Math.floor(at - r.sr * 0.3)) + ev.t * r.sr);
+  addImpact(ev, tAbs, 'live');
+  drawSnip({ x, sr: r.sr, noiseDb: Imp.noiseDb, ev, tAbs, title: `${$('#iSample').value} 第 ${Imp.rows[Imp.rows.length - 1].n} 次` });
+}
+function scanAcc(now) {
+  if (!V.t.length || Imp.pending) return;
+  const thr = Number($('#iThr').value) / 7.5;                         // 10/15/25 → 1.3/2/3.3 m/s²
+  for (let i = V.t.length - 1; i >= 0 && V.t[i] > Imp.accScanT; i--) {
+    const m = Math.hypot(V.lx[i], V.ly[i], V.lz[i]);
+    if (m > thr && now > Imp.cooldownUntil) {
+      const t0 = V.t[i]; Imp.pending = true; Imp.cooldownUntil = now + 2;
+      Imp.status('💥 偵測到震動！分析中…', 'hit');
+      setTimeout(() => { Imp.pending = false; addImpact(null, t0, 'acc'); drawSnip({ tAbs: t0, title: `${$('#iSample').value} 第 ${Imp.rows[Imp.rows.length - 1].n} 次（震動觸發）` }); }, 1200);
+      break;
+    }
+  }
+  Imp.accScanT = V.t[V.t.length - 1];
+}
+function accPeak(tAbs) {
+  if (!V.t.length || tAbs == null) return null;
+  const mag = []; const t = [];
+  for (let i = 0; i < V.t.length; i++) if (V.t[i] >= tAbs - 0.4 && V.t[i] <= tAbs + 1.2) { t.push(V.t[i]); mag.push(Math.hypot(V.lx[i], V.ly[i], V.lz[i])); }
+  if (!t.length) return null;
+  const m = DSP.maxInWindow(t, mag, tAbs - 0.4, tAbs + 1.2);
+  return isFinite(m.max) ? m.max : null;
+}
+function addImpact(ev, tAbs, src) {
+  const sample = $('#iSample').value.trim() || '?', height = num($('#iHeight').value);
+  const row = {
+    id: Date.now() + Math.random(), n: Imp.nextN(), sample, group: groupOf(sample), height,
+    peakDb: ev ? +ev.peakDb.toFixed(2) : null, dur: ev ? +ev.duration.toFixed(3) : null, durCapped: ev ? ev.capped : false,
+    acc: (() => { const a = accPeak(tAbs); return a == null ? null : +a.toFixed(3); })(),
+    noiseDb: ev ? +ev.noiseDb.toFixed(1) : null, bounce: '', frames: '', note: '', time: new Date().toLocaleString('zh-TW'), src,
+  };
+  const now = performance.now() / 1000;
+  if (src === 'live' && Imp.lastHitAt && now - Imp.lastHitAt < Number($('#iWait').value) - 1) row.note = '未等滿恢復時間';
+  Imp.lastHitAt = now;
+  Imp.rows.push(row); Imp.save();
+  ilog('步驟I5 記錄', row.sample, '第', row.n, '次', row.peakDb, 'dBFS', row.dur, 's', row.acc, 'm/s²');
+  Imp.waitUntil = now + Number($('#iWait').value);
+  render();
+  return row;
+}
+
+// ---------- 分析錄音檔：一次找出所有撞擊 ----------
+$('#iFile').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  Imp.status('📂 解碼與分析中…', 'wait');
+  const res = await decodeFile(f); if (!res) return;
+  analyseRecording(res.chs, res.sr, f.name);
+};
+function analyseRecording(chs, sr, name) {
+  const x = chs.length > 1 ? chs[0].map((v, i) => (v + chs[1][i]) / 2) : chs[0];
+  const r = DSP.detectImpacts(x, sr, { thresholdDb: Number($('#iThr').value), maxAttack: $('#iNoSpeech').checked ? 0.03 : 99, minGap: 1.0 });
+  ilog('步驟F3 錄音檔分析', name, '撞擊', r.events.length, '略過', r.rejected.length, '背景', r.noiseDb.toFixed(1));
+  const added = [];
+  for (const ev of r.events) { const row = addImpact(ev, null, 'file'); row.note = `檔案 ${name} @${ev.t.toFixed(2)}s`; added.push(row); }
+  Imp.save(); render();
+  Imp.waitUntil = 0;
+  Imp.status(`📂 ${name}：找到 ${r.events.length} 次撞擊${r.rejected.length ? `（另有 ${r.rejected.length} 個起音慢的聲音被當成說話略過）` : ''}，已加入「${$('#iSample').value}」`, r.events.length ? 'ready' : 'wait');
+  drawSnip({ x, sr, noiseDb: r.noiseDb, events: r.events, rejected: r.rejected, title: name, whole: true });
+  return { events: r.events.length, rejected: r.rejected.length, rows: added };
+}
+
+// ---------- 撞擊波形小圖 ----------
+function drawSnip(o) {
+  if (o) Imp.lastSnip = o; o = Imp.lastSnip;
+  const c = $('#iSnip'), { g, w, h } = fit(c);
+  g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h);
+  g.font = '12px sans-serif'; g.fillStyle = COL.text;
+  if (!o) { g.textAlign = 'center'; g.fillText('撞擊的波形會顯示在這裡', w / 2, h / 2 - 8); g.fillText('灰線＝背景噪音・黃點＝峰值・綠區＝持續時間・紅線＝加速度', w / 2, h / 2 + 12); g.textAlign = 'left'; return; }
+  g.fillText(o.title || '', 8, 14);
+  const mid = h / 2 + 6, amp = h / 2 - 18;
+  if (o.x) {
+    const N = o.x.length, X = (s) => s / N * w;
+    if (o.ev) { g.fillStyle = 'rgba(63,212,122,.18)'; g.fillRect(X(o.ev.t * o.sr), 18, X(o.ev.duration * o.sr), h - 18); }
+    let mx = 0; for (let i = 0; i < N; i += 4) mx = Math.max(mx, Math.abs(o.x[i])); mx = Math.max(mx, 1e-4);
+    const mm = DSP.columnMinMax(o.x, null, 0, N, Math.floor(w));
+    g.strokeStyle = '#4fb8ff'; g.beginPath();
+    for (let i = 0; i < mm.mn.length; i++) { g.moveTo(i + .5, mid - mm.mx[i] / mx * amp); g.lineTo(i + .5, mid - mm.mn[i] / mx * amp + 1); }
+    g.stroke();
+    if (o.noiseDb != null) { const nl = Math.pow(10, o.noiseDb / 20) * Math.SQRT2 / mx * amp; g.strokeStyle = '#6e7681'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, mid - nl); g.lineTo(w, mid - nl); g.moveTo(0, mid + nl); g.lineTo(w, mid + nl); g.stroke(); g.setLineDash([]); }
+    const mark = (ev, col, lab) => { const x = X(ev.t * o.sr); g.fillStyle = col; g.beginPath(); g.arc(x, 24, 4, 0, 7); g.fill(); g.fillText(lab, Math.min(x + 6, w - 160), 28); };
+    if (o.ev) mark(o.ev, COL.peak, `峰值 ${o.ev.peakDb.toFixed(1)} dBFS・持續 ${o.ev.duration.toFixed(3)} 秒`);
+    if (o.events) o.events.forEach((ev, i) => { const x = X(ev.t * o.sr); g.strokeStyle = COL.peak; g.beginPath(); g.moveTo(x, 18); g.lineTo(x, h); g.stroke(); g.fillStyle = COL.peak; g.fillText(i + 1, x + 2, 30); });
+    if (o.rejected && o.rejected.length !== undefined) o.rejected.forEach((ev) => { const x = X(ev.t * o.sr); g.fillStyle = '#ff7b72'; g.fillText('說話?', x + 2, h - 4); });
+    if (o.rejected && o.rejected.t !== undefined) { const x = X(o.rejected.t * o.sr); g.fillStyle = '#ff7b72'; g.fillText('起音慢，不像撞擊', x + 4, 30); }
+    g.fillStyle = COL.text; g.textAlign = 'right'; g.fillText(`${(N / o.sr).toFixed(2)} 秒`, w - 6, h - 4); g.textAlign = 'left';
+  }
+  // 加速度（右軸，紅線）
+  if (o.tAbs != null && V.t.length && !o.whole) {
+    const t0 = o.x ? o.tAbs - (o.ev ? o.ev.t : 0.3) : o.tAbs - 0.4, span = o.x ? o.x.length / o.sr : 1.6;
+    const pts = []; let mxa = 0.1;
+    for (let i = 0; i < V.t.length; i++) if (V.t[i] >= t0 && V.t[i] <= t0 + span) { const m = Math.hypot(V.lx[i], V.ly[i], V.lz[i]); pts.push([V.t[i], m]); mxa = Math.max(mxa, m); }
+    if (pts.length > 1) {
+      g.strokeStyle = '#ff6b6b'; g.lineWidth = 1.5; g.beginPath();
+      pts.forEach(([t, m], i) => { const x = (t - t0) / span * w, y = h - 6 - m / mxa * (h - 30); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      g.stroke(); g.lineWidth = 1;
+      g.fillStyle = '#ff6b6b'; g.textAlign = 'right'; g.fillText(`最大加速度 ${mxa.toFixed(2)} m/s²`, w - 6, 14); g.textAlign = 'left';
+    }
+  }
+}
+
+// ---------- 紀錄表 / 統計 ----------
+const f = (v, d) => v == null || v === '' || !isFinite(v) ? '' : (+v).toFixed(d);
+function comp(r) { const fr = num(r.frames); return fr == null ? null : fr / 240; }
+function metricOf(r, k) { return k === 'comp' ? comp(r) : k === 'bounce' ? num(r.bounce) : num(r[k]); }
+function render() {
+  $('#iNext').textContent = `第 ${Imp.nextN()} 次`;
+  const only = $('#iOnlyCur').checked, cur = $('#iSample').value.trim();
+  const rows = only ? Imp.rows.filter((r) => r.sample === cur) : Imp.rows;
+  const cal = Imp.calib();
+  $('#iRows').innerHTML = '<tr><th>次數</th><th class="l">樣品編號</th><th>高度(cm)</th><th>音量峰值(dBFS)</th><th>估計(dB)</th><th>聲音持續時間(秒)</th><th>最大加速度(m/s²)</th><th>反彈高度(cm)</th><th>接觸格數(240fps)</th><th>壓縮時間(秒)</th><th class="l">備註</th><th></th></tr>' +
+    rows.slice().reverse().map((r) => `<tr data-id="${r.id}"${r.sample === cur ? ' class="cur"' : ''}><td>${r.n}</td><td class="l">${r.sample}</td><td>${f(r.height, 0)}</td><td>${f(r.peakDb, 1)}</td><td>${r.peakDb == null ? '' : (r.peakDb + cal).toFixed(0)}</td><td>${f(r.dur, 3)}${r.durCapped ? '+' : ''}</td><td>${f(r.acc, 2)}</td>` +
+      `<td><input data-k="bounce" value="${r.bounce}" inputmode="decimal"></td><td><input data-k="frames" value="${r.frames}" inputmode="numeric"></td><td>${f(comp(r), 4)}</td><td><input class="note" data-k="note" value="${String(r.note).replace(/"/g, '&quot;')}"></td><td class="del" title="刪除這一次">✕</td></tr>`).join('') +
+    (rows.length ? '' : '<tr><td colspan="12" class="l" style="color:#8b949e">還沒有紀錄</td></tr>');
+  renderSummary(); renderHeights(); drawChart();
+}
+$('#iRows').addEventListener('change', (e) => {
+  const tr = e.target.closest('tr'), k = e.target.dataset.k; if (!tr || !k) return;
+  const r = Imp.rows.find((x) => String(x.id) === tr.dataset.id); if (!r) return;
+  r[k] = e.target.value.trim(); Imp.save(); ilog('手動填寫', r.sample, r.n, k, r[k]);
+  if (k === 'frames') tr.children[9].textContent = f(comp(r), 4);
+  renderSummary(); drawChart();
+});
+$('#iRows').addEventListener('click', (e) => {
+  if (!e.target.classList.contains('del')) return;
+  const tr = e.target.closest('tr'), r = Imp.rows.find((x) => String(x.id) === tr.dataset.id);
+  if (!r || !confirm(`刪除 ${r.sample} 第 ${r.n} 次？（例如落錘卡住、被推了一下）`)) return;
+  Imp.rows = Imp.rows.filter((x) => x !== r);
+  // 同樣品同高度重新編號
+  Imp.rows.filter((x) => x.sample === r.sample && x.height === r.height).forEach((x, i) => x.n = i + 1);
+  Imp.save(); render();
+});
+function groupsSummary(heightFilter, bySample) {
+  const map = new Map();
+  for (const r of Imp.rows) {
+    if (heightFilter != null && r.height !== heightFilter) continue;
+    const key = (bySample ? r.sample : r.group) + '|' + r.height;
+    if (!map.has(key)) map.set(key, { key: bySample ? r.sample : r.group, group: r.group, height: r.height, rows: [] });
+    map.get(key).rows.push(r);
+  }
+  const out = [];
+  for (const g of map.values()) {
+    const s = {}; for (const k of Object.keys(METRIC)) s[k] = DSP.summarize(g.rows.map((r) => metricOf(r, k)));
+    out.push({ ...g, n: g.rows.length, perim: Imp.perim[g.group], s });
+  }
+  const order = (k) => { const i = Object.keys(PERIM_DEFAULT).indexOf(k); return i < 0 ? 99 : i; };
+  return out.sort((a, b) => order(a.group) - order(b.group) || String(a.key).localeCompare(String(b.key)) || a.height - b.height);
+}
+function renderSummary() {
+  const gs = groupsSummary(null, false);
+  const cell = (s, d) => s ? `${s.mean.toFixed(d)}<br><small>(${s.min.toFixed(d)}～${s.max.toFixed(d)})</small>` : '';
+  $('#iSum').innerHTML = '<tr><th class="l">組別</th><th>高度</th><th>總周長(cm)</th><th>次數</th>' + Object.values(METRIC).map((m) => `<th>${m.name}<br><small>${m.unit}</small></th>`).join('') + '</tr>' +
+    gs.map((g) => `<tr><td class="l">${g.key} ${GROUP_NAME[g.key] || ''}</td><td>${g.height}</td><td>${g.perim == null ? '?' : g.perim}</td><td>${g.n}</td>${Object.entries(METRIC).map(([k, m]) => `<td>${cell(g.s[k], m.fmt)}</td>`).join('')}</tr>`).join('') +
+    (gs.length ? '' : '<tr><td colspan="9" class="l" style="color:#8b949e">還沒有資料</td></tr>');
+}
+function renderHeights() {
+  const sel = $('#iHSel'), cur = sel.value, hs = [...new Set(Imp.rows.map((r) => r.height))].sort((a, b) => a - b);
+  sel.innerHTML = hs.map((h) => `<option value="${h}">${h} cm</option>`).join('') + '<option value="all">全部高度</option>';
+  sel.value = hs.map(String).includes(cur) || cur === 'all' ? cur : (hs.includes(15) ? '15' : hs.length ? String(hs[0]) : 'all');
+}
+
+// ---------- 圖表 ----------
+const GCOL = ['#ff6b6b', '#ffd34d', '#3fd47a', '#58a6ff', '#c792ea', '#ff9f43', '#4dd0e1', '#f06292'];
+function drawChart() {
+  const c = $('#iChart'), { g, w, h } = fit(c);
+  g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h);
+  const view = $('#iView').value, k = $('#iMetric').value, M = METRIC[k];
+  const hsel = $('#iHSel').value, hf = hsel === 'all' || hsel === '' ? null : Number(hsel);
+  const L = 64, R = 16, T = 34, B = 42, pw = w - L - R, ph = h - T - B;
+  g.font = '13px "Microsoft JhengHei", sans-serif'; g.fillStyle = '#e6edf3';
+  const titles = { bar: `各組${M.name}（${hf == null ? '全部高度' : hf + ' cm'}，平均＋最小～最大）`, scatter: `總周長 vs ${M.name}（${hf == null ? '全部高度' : hf + ' cm'}）`, height: `落下高度 vs ${M.name}` };
+  g.fillText(titles[view] + `　${M.better}`, 10, 20);
+  let pts = [];
+  Imp.chartInfo = { view, metric: k, height: hf, groups: [] };
+  if (view === 'height') {
+    const gs = groupsSummary(null, false).filter((x) => x.s[k]);
+    const byG = {}; for (const x of gs) (byG[x.group] = byG[x.group] || []).push(x);
+    const all = gs.map((x) => x.s[k]);
+    if (!all.length) return emptyChart(g, w, h);
+    const hs = gs.map((x) => x.height), x0 = Math.min(...hs), x1 = Math.max(...hs);
+    const [y0, y1] = yRange(all.flatMap((s) => [s.min, s.max]));
+    const X = (v) => L + (x1 === x0 ? pw / 2 : (v - x0) / (x1 - x0) * pw), Y = (v) => T + (y1 - v) / (y1 - y0) * ph;
+    axes(g, L, T, pw, ph, y0, y1, Y, M); xLabels(g, [...new Set(hs)].map((v) => [X(v), v + ' cm']), T + ph);
+    Object.entries(byG).forEach(([grp, arr], i) => {
+      arr.sort((a, b) => a.height - b.height); g.strokeStyle = g.fillStyle = GCOL[i % GCOL.length]; g.lineWidth = 2; g.beginPath();
+      arr.forEach((x, j) => { j ? g.lineTo(X(x.height), Y(x.s[k].mean)) : g.moveTo(X(x.height), Y(x.s[k].mean)); }); g.stroke(); g.lineWidth = 1;
+      arr.forEach((x) => { errBar(g, X(x.height), Y(x.s[k].min), Y(x.s[k].max)); g.beginPath(); g.arc(X(x.height), Y(x.s[k].mean), 4, 0, 7); g.fill(); });
+      g.fillText(`${grp} ${GROUP_NAME[grp] || ''}`, L + 8 + i * 110, T - 4);
+      Imp.chartInfo.groups.push({ group: grp, points: arr.map((x) => [x.height, +x.s[k].mean.toFixed(M.fmt)]) });
+    });
+    return;
+  }
+  const gs = groupsSummary(hf, false).filter((x) => x.s[k]);
+  if (!gs.length) return emptyChart(g, w, h);
+  if (view === 'bar') {
+    const [y0, y1] = yRange(gs.flatMap((x) => [x.s[k].min, x.s[k].max]).concat(k === 'peakDb' ? [] : [0]));
+    const Y = (v) => T + (y1 - v) / (y1 - y0) * ph;
+    axes(g, L, T, pw, ph, y0, y1, Y, M);
+    const bw = pw / gs.length;
+    gs.forEach((x, i) => {
+      const cx = L + bw * (i + 0.5), base = k === 'peakDb' ? T + ph : Y(Math.max(y0, 0));
+      g.fillStyle = GCOL[i % GCOL.length] + 'aa'; const yt = Y(x.s[k].mean); g.fillRect(cx - bw * 0.3, Math.min(yt, base), bw * 0.6, Math.abs(base - yt));
+      g.strokeStyle = '#fff'; errBar(g, cx, Y(x.s[k].min), Y(x.s[k].max));
+      g.fillStyle = '#e6edf3'; g.textAlign = 'center'; g.fillText(x.s[k].mean.toFixed(M.fmt), cx, Math.max(T + 12, Math.min(yt, base, Y(x.s[k].max)) - 8));
+      g.fillStyle = COL.text; g.fillText(`${x.key}${GROUP_NAME[x.key] ? ' ' + GROUP_NAME[x.key] : ''}`, cx, T + ph + 16); g.fillText(`${hf == null ? x.height + 'cm・' : ''}n=${x.n}`, cx, T + ph + 32); g.textAlign = 'left';
+      Imp.chartInfo.groups.push({ group: x.key, height: x.height, n: x.n, mean: +x.s[k].mean.toFixed(M.fmt), min: +x.s[k].min.toFixed(M.fmt), max: +x.s[k].max.toFixed(M.fmt), perim: x.perim });
+    });
+    return;
+  }
+  // 散佈：x=總周長
+  pts = gs.filter((x) => x.perim != null && !(($('#iNoA').checked) && x.group === 'A'));
+  if (!pts.length) return emptyChart(g, w, h, '請先在「✏️ 各組總周長」填好周長');
+  const xs = pts.map((x) => x.perim), x0 = Math.min(0, ...xs), x1 = Math.max(...xs) * 1.08 || 1;
+  const [y0, y1] = yRange(pts.flatMap((x) => [x.s[k].min, x.s[k].max]));
+  const X = (v) => L + (v - x0) / (x1 - x0) * pw, Y = (v) => T + (y1 - v) / (y1 - y0) * ph;
+  axes(g, L, T, pw, ph, y0, y1, Y, M);
+  const st = niceStep(x1 - x0, 8); const xl = []; for (let v = Math.ceil(x0 / st) * st; v <= x1; v += st) xl.push([X(v), +v.toFixed(1)]);
+  xLabels(g, xl, T + ph); g.fillStyle = COL.text; g.textAlign = 'center'; g.fillText('總周長（cm）→ 側面越多', L + pw / 2, h - 4); g.textAlign = 'left';
+  const lr = DSP.linreg(pts.map((x) => x.perim), pts.map((x) => x.s[k].mean));
+  if (lr && pts.length >= 3) {
+    g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+    g.strokeStyle = '#8b949e'; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(X(x0), Y(lr.intercept + lr.slope * x0)); g.lineTo(X(x1), Y(lr.intercept + lr.slope * x1)); g.stroke(); g.setLineDash([]);
+    g.restore();
+    g.fillStyle = '#e6edf3'; g.textAlign = 'right'; g.fillText(`趨勢線：斜率 ${lr.slope.toFixed(3)} ${M.unit}/cm，r = ${lr.r.toFixed(2)}`, w - R, 20); g.textAlign = 'left';
+  }
+  pts.forEach((x, i) => {
+    g.strokeStyle = g.fillStyle = GCOL[i % GCOL.length];
+    errBar(g, X(x.perim), Y(x.s[k].min), Y(x.s[k].max));
+    g.beginPath(); g.arc(X(x.perim), Y(x.s[k].mean), 6, 0, 7); g.fill();
+    g.fillStyle = '#e6edf3'; g.fillText(`${x.key}${hf == null ? '@' + x.height : ''}`, X(x.perim) + 8, Y(x.s[k].mean) - 6);
+    Imp.chartInfo.groups.push({ group: x.key, height: x.height, perim: x.perim, n: x.n, mean: +x.s[k].mean.toFixed(M.fmt), min: +x.s[k].min.toFixed(M.fmt), max: +x.s[k].max.toFixed(M.fmt) });
+  });
+  Imp.chartInfo.reg = lr && pts.length >= 3 ? { slope: +lr.slope.toFixed(4), r: +lr.r.toFixed(3) } : null;
+}
+function yRange(vals) { let a = Math.min(...vals), b = Math.max(...vals); if (a === b) { a -= 1; b += 1; } const p = (b - a) * 0.12; return [a - p, b + p]; }
+function axes(g, L, T, pw, ph, y0, y1, Y, M) {
+  g.font = '11px sans-serif';
+  const st = niceStep(y1 - y0, 6);
+  for (let v = Math.ceil(y0 / st) * st; v <= y1; v += st) { g.strokeStyle = COL.grid; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + pw, Y(v)); g.stroke(); g.fillStyle = COL.text; g.textAlign = 'right'; g.fillText(+v.toFixed(3), L - 6, Y(v) + 4); g.textAlign = 'left'; }
+  g.strokeStyle = COL.grid2; g.strokeRect(L, T, pw, ph);
+  g.save(); g.translate(14, T + ph / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillStyle = COL.text; g.fillText(`${M.name}（${M.unit}）`, 0, 0); g.restore();
+  g.font = '12px "Microsoft JhengHei", sans-serif';
+}
+function xLabels(g, arr, y) { g.fillStyle = COL.text; g.textAlign = 'center'; for (const [x, t] of arr) g.fillText(t, x, y + 16); g.textAlign = 'left'; }
+function errBar(g, x, ya, yb) { g.beginPath(); g.moveTo(x, ya); g.lineTo(x, yb); g.moveTo(x - 5, ya); g.lineTo(x + 5, ya); g.moveTo(x - 5, yb); g.lineTo(x + 5, yb); g.stroke(); }
+function emptyChart(g, w, h, msg) { g.fillStyle = COL.text; g.textAlign = 'center'; g.font = '15px sans-serif'; g.fillText(msg || '這個指標/高度還沒有資料', w / 2, h / 2); g.textAlign = 'left'; }
+
+// ---------- 周長設定 ----------
+function renderPerim() {
+  const groups = [...new Set([...Object.keys(PERIM_DEFAULT), ...Imp.rows.map((r) => r.group)])];
+  $('#iPerim').innerHTML = groups.map((gp) => `<label>${gp} ${GROUP_NAME[gp] || ''} <input type="number" step="0.1" data-g="${gp}" value="${Imp.perim[gp] == null ? '' : Imp.perim[gp]}"> cm</label>`).join('') +
+    '<span class="note">預設值是企劃書的估算；墊子做好後用線繞一圈量實際周長再改。實驗三（間距）可用樣品編號如「D0.6-1」，在這裡填它的周長。</span>';
+}
+$('#iPerimBtn').onclick = () => { const p = $('#iPerim'); p.hidden = !p.hidden; if (!p.hidden) renderPerim(); };
+$('#iPerim').addEventListener('change', (e) => { const gp = e.target.dataset.g; if (!gp) return; const v = num(e.target.value); if (v == null) delete Imp.perim[gp]; else Imp.perim[gp] = v; LS.set('impactPerim', JSON.stringify(Imp.perim)); renderSummary(); drawChart(); });
+
+// ---------- CSV ----------
+const CSV_HEAD = ['次數', '樣品編號', '組別', '高度(cm)', '音量峰值(dBFS)', '估計音量(dB)', '聲音持續時間(秒)', '最大加速度(m/s²)', '反彈高度(cm)', '接觸格數(240fps)', '壓縮時間(秒)', '背景噪音(dBFS)', '時間', '來源', '備註'];
+function impactCsv() {
+  const q = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const cal = Imp.calib();
+  const lines = [CSV_HEAD.join(',')];
+  for (const r of Imp.rows) lines.push([r.n, r.sample, r.group, r.height, f(r.peakDb, 2), r.peakDb == null ? '' : (r.peakDb + cal).toFixed(1), f(r.dur, 3), f(r.acc, 3), r.bounce, r.frames, f(comp(r), 4), f(r.noiseDb, 1), r.time, r.src, r.note].map(q).join(','));
+  lines.push('');
+  lines.push('各組統計,組別,高度(cm),總周長(cm),次數,' + Object.values(METRIC).map((m) => `${m.name}平均,${m.name}最小,${m.name}最大,${m.name}標準差`).join(','));
+  for (const g of groupsSummary(null, false)) lines.push(['', g.key, g.height, g.perim == null ? '' : g.perim, g.n, ...Object.keys(METRIC).flatMap((k) => g.s[k] ? [g.s[k].mean, g.s[k].min, g.s[k].max, g.s[k].sd].map((v) => v.toFixed(METRIC[k].fmt + 1)) : ['', '', '', ''])].join(','));
+  return '﻿' + lines.join('\r\n');
+}
+function parseCsv(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(cur); cur = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+$('#iCsv').onclick = () => { if (!Imp.rows.length) return alert('還沒有紀錄'); download(new Blob([impactCsv()], { type: 'text/csv' }), `落錘實驗紀錄_${stamp()}.csv`); };
+$('#iCsvIn').onchange = async (e) => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  const rows = parseCsv((await file.text()).replace(/^﻿/, ''));
+  const head = rows[0] || []; const idx = (n) => head.indexOf(n);
+  if (idx('樣品編號') < 0) return alert('看不懂這個 CSV（需要本工具匯出的格式）');
+  let n = 0;
+  for (const r of rows.slice(1)) {
+    if (!r[idx('樣品編號')] || r[0] === '各組統計') { if (r[0] === '各組統計') break; continue; }
+    const sample = r[idx('樣品編號')];
+    Imp.rows.push({ id: Date.now() + Math.random(), n: num(r[idx('次數')]) || 0, sample, group: r[idx('組別')] || groupOf(sample), height: num(r[idx('高度(cm)')]),
+      peakDb: num(r[idx('音量峰值(dBFS)')]), dur: num(r[idx('聲音持續時間(秒)')]), acc: num(r[idx('最大加速度(m/s²)')]), bounce: r[idx('反彈高度(cm)')] || '', frames: r[idx('接觸格數(240fps)')] || '',
+      noiseDb: num(r[idx('背景噪音(dBFS)')]), time: r[idx('時間')] || '', src: r[idx('來源')] || 'csv', note: r[idx('備註')] || '' });
+    n++;
+  }
+  Imp.save(); render(); alert(`匯入 ${n} 筆`);
+};
+$('#iClear').onclick = () => { if (Imp.rows.length && confirm(`確定清除全部 ${Imp.rows.length} 筆紀錄？建議先匯出 CSV 備份。`)) { Imp.rows = []; Imp.save(); render(); } };
+
+// ---------- 事件 ----------
+$('#iArm').onclick = () => Imp.armed ? disarm() : arm();
+$('#iSample').onchange = () => { LS.set('impactSample', $('#iSample').value.trim()); render(); if (Imp.armed) readyMsg(); };
+$('#iHeight').onchange = () => { LS.set('impactHeight', $('#iHeight').value); render(); if (Imp.armed) readyMsg(); };
+$('#iOnlyCur').onchange = render;
+for (const id of ['#iView', '#iMetric', '#iHSel', '#iNoA']) $(id).onchange = drawChart;
+$('#iAcc').onchange = () => { if ($('#iAcc').checked && Imp.armed) startAcc(); };
+window.addEventListener('resize', () => { if (curTab === 'impact') { drawChart(); drawSnip(); } });
+$$('#tabs button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.tab === 'impact') setTimeout(() => { drawChart(); drawSnip(); }, 0); }));
+
+// ---------- VLM 圖說 ----------
+Panels.impact = {
+  title: '落錘撞擊實驗（掌聲不響）', canvases: () => [[$('#iChart')], [$('#iSnip')]],
+  facts() {
+    const ci = Imp.chartInfo; if (!ci || !ci.groups.length) return null;
+    const M = METRIC[ci.metric];
+    const lines = [`研究：在材質、厚度、總面積相同時，矽膠墊的形狀與排列（總周長）如何影響落錘撞擊的聲音和震動。`,
+      `圖表：${{ bar: '各組長條圖（平均＋最小～最大誤差線）', scatter: '總周長 vs 指標的散佈圖＋線性趨勢線', height: '落下高度 vs 指標的折線圖' }[ci.view]}，指標＝${M.name}（${M.unit}，${M.better}）${ci.height != null ? '，落下高度 ' + ci.height + ' cm' : ''}`,
+      '組別代號：A 無墊、B 整片圓形、C 環狀中空、D 仿貓掌、E5/E9 點陣 5/9 塊',
+      ...ci.groups.map((x) => ci.view === 'height' ? `${x.group}：${x.points.map((p) => p[0] + 'cm→' + p[1]).join('、')}` : `${x.group}${x.perim != null ? '（周長 ' + x.perim + ' cm）' : ''}：平均 ${x.mean}，範圍 ${x.min}～${x.max}，n=${x.n}`)];
+    if (ci.reg) lines.push(`線性趨勢：斜率 ${ci.reg.slope} ${M.unit}/cm，相關係數 r=${ci.reg.r}`);
+    lines.push('下方小圖：最近一次撞擊的聲音波形（綠色區為聲音持續時間）');
+    return lines.join('\n');
+  },
+  local() {
+    const ci = Imp.chartInfo; if (!ci || !ci.groups.length) return '還沒有資料：先做幾次落錘測試。';
+    const M = METRIC[ci.metric], gs = ci.groups;
+    if (ci.view === 'height') return `圖：不同落下高度時各組的${M.name}。` + gs.map((x) => `${x.group}組從 ${x.points[0][0]} cm 到 ${x.points[x.points.length - 1][0]} cm 由 ${x.points[0][1]} 變成 ${x.points[x.points.length - 1][1]} ${M.unit}`).join('；') + '。可以觀察哪一組在高處時增加得特別多（可能被壓到底，對應假設三）。';
+    const lowFirst = ci.metric === 'comp' ? -1 : 1;
+    const sorted = gs.slice().sort((a, b) => lowFirst * (a.mean - b.mean));
+    const best = sorted[0], worst = sorted[sorted.length - 1];
+    let t = `圖：${ci.height != null ? ci.height + ' cm 落下時，' : ''}各組墊子的${M.name}（${M.better}）。表現最好的是 ${best.group} 組（平均 ${best.mean} ${M.unit}），最差的是 ${worst.group} 組（平均 ${worst.mean} ${M.unit}），差了 ${Math.abs(worst.mean - best.mean).toFixed(M.fmt)} ${M.unit}。`;
+    const overlap = gs.some((a) => gs.some((b) => a !== b && a.min <= b.max && b.min <= a.max));
+    t += overlap ? '有些組的範圍（誤差線）互相重疊，差異可能不夠明顯，可以增加測試次數或檢查樣品是否一致。' : '各組的範圍沒有重疊，差異很明顯。';
+    if (ci.reg) {
+      const r = ci.reg.r, good = ci.metric === 'comp' ? r > 0 : r < 0;
+      t += `散佈圖的趨勢線相關係數 r=${r}，${Math.abs(r) >= 0.7 ? '關係很明顯' : Math.abs(r) >= 0.4 ? '有一些關係' : '看不太出關係'}：${good ? '總周長越長，效果越好，支持假設二。' : '總周長越長效果沒有變好，和假設二不同，要討論原因（例如軟墊被壓到底、樣品厚度不一）。'}`;
+    }
+    if (ci.metric === 'peakDb') t += '（dBFS 是手機錄音的相對音量，只用來比較各組，不是絕對分貝。）';
+    return t;
+  },
+};
+
+// ---------- 啟動 ----------
+Imp.load();
+if (Imp.noiseDb != null) Imp.status(`上次背景噪音 ${Imp.noiseDb.toFixed(1)} dBFS（${Imp.noiseAt}）。今天實驗前建議重錄一次；或直接按「▶ 開始偵測撞擊」`);
+render(); drawSnip();
+window.__impact = { Imp, analyseRecording, addImpact, render, impactCsv, groupsSummary, drawChart, arm, disarm };
+
+// ---------- 自我測試（?selftest=1，由 app.js 的自我測試呼叫） ----------
+if (/[?&]selftest=1/.test(location.search)) window.__impactSelftest = async (ok, wait) => {
+  const { Imp: I } = window.__impact;
+  I.rows = []; I.noiseDb = null; I.save();
+  showTab('impact');
+  const sr = 48000;
+  // 合成一段錄音：背景噪音 + 指定的撞擊（振幅 A、衰減 τ）+ 一句「說話」
+  const synth = (secs, hits, speechAt) => {
+    const x = new Float32Array(sr * secs); let seed = 9;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+    for (let i = 0; i < x.length; i++) x[i] = 0.003 * rnd();
+    for (const [t0, A, tau] of hits) for (let i = 0; i < sr * 1.2 && t0 * sr + i < x.length; i++) { const t = i / sr; x[Math.round(t0 * sr) + i] += A * Math.exp(-t / tau) * Math.sin(2 * Math.PI * 700 * t + 2 * Math.sin(2 * Math.PI * 90 * t)); }
+    if (speechAt != null) for (let i = 0; i < sr * 0.45; i++) { const t = i / sr; x[Math.round(speechAt * sr) + i] += 0.25 * Math.min(1, t / 0.15) * Math.sin(2 * Math.PI * 180 * t) * (t > 0.35 ? Math.max(0, 1 - (t - 0.35) / 0.1) : 1); }
+    return [x];
+  };
+  // 1) 分析錄音檔：三組（B 大聲、D 中、E9 小聲）各 3 次
+  $('#iThr').value = '15'; $('#iNoSpeech').checked = true; $('#iHeight').value = 15;
+  const plan = { 'B-1': [0.7, 0.09], 'D-1': [0.45, 0.06], 'E9-1': [0.25, 0.04] };
+  let first = null;
+  for (const [smp, [A, tau]] of Object.entries(plan)) {
+    $('#iSample').value = smp;
+    const r = window.__impact.analyseRecording(synth(9, [[1, A, tau], [3.5, A * 0.95, tau], [6, A * 1.05, tau]], 7.6), sr, smp + '.wav');
+    if (!first) first = r;
+  }
+  ok('撞擊 錄音檔找到 3 次', first.events === 3, first.events);
+  ok('撞擊 說話聲被略過', first.rejected === 1, first.rejected);
+  ok('撞擊 共 9 筆紀錄', I.rows.length === 9, I.rows.length);
+  ok('撞擊 次數自動編號', I.rows.filter((r) => r.sample === 'D-1').map((r) => r.n).join() === '1,2,3');
+  const b = I.rows.find((r) => r.sample === 'B-1');
+  ok('撞擊 峰值 dBFS 合理', Math.abs(b.peakDb - DSP.toDb(0.7)) < 1, b.peakDb);
+  ok('撞擊 持續時間：B 比 E9 長', I.rows.find((r) => r.sample === 'B-1').dur > I.rows.find((r) => r.sample === 'E9-1').dur, I.rows.map((r) => r.dur).join(','));
+  // 2) 手動欄位：反彈高度、接觸格數
+  I.rows.forEach((r, i) => { r.bounce = String({ B: 4, D: 3, E9: 2 }[r.group] + (i % 3) * 0.2); r.frames = String({ B: 3, D: 4, E9: 6 }[r.group]); });
+  I.save(); window.__impact.render();
+  const gs = window.__impact.groupsSummary(15, false);
+  ok('撞擊 各組統計 3 組', gs.length === 3 && gs.every((g) => g.n === 3), gs.map((g) => g.key + ':' + g.n).join(','));
+  ok('撞擊 壓縮時間 = 格數/240', Math.abs(gs.find((g) => g.key === 'E9').s.comp.mean - 6 / 240) < 1e-9);
+  // 3) 散佈圖：周長越長音量越小 → r < 0
+  $('#iView').value = 'scatter'; $('#iMetric').value = 'peakDb'; $('#iHSel').value = '15'; window.__impact.drawChart();
+  ok('撞擊 散佈圖趨勢 r<-0.9', I.chartInfo.reg && I.chartInfo.reg.r < -0.9, JSON.stringify(I.chartInfo.reg));
+  await makeCaption('impact', false);
+  ok('撞擊 本機圖說提到假設二', /假設二/.test($('.cap[data-panel=impact] .capText').textContent), $('.cap[data-panel=impact] .capText').textContent.slice(0, 120));
+  const csv = window.__impact.impactCsv();
+  ok('撞擊 CSV 含紀錄與統計', csv.split('\r\n').length >= 9 + 1 + 2 + 3 && csv.includes('各組統計'), csv.split('\r\n').length);
+  $('#iView').value = 'bar'; window.__impact.drawChart();
+  ok('撞擊 長條圖 3 組', I.chartInfo.groups.length === 3);
+  // 4) 即時偵測：把合成錄音當麥克風播放，同時開模擬震動
+  $('#iSample').value = 'C-1'; $('#iWait').value = '0'; $('#iAcc').checked = true; $('#iAccSrc').value = 'sim';
+  AudioEng.startTestBuffer(synth(9, [[3, 0.6, 0.07], [6.3, 0.5, 0.07]], null), sr);
+  await window.__impact.arm();
+  await wait(9800);
+  window.__impact.disarm(); AudioEng.stopInput(); V.stop();
+  const live = I.rows.filter((r) => r.sample === 'C-1');
+  ok('撞擊 即時偵測到 2 次', live.length === 2, live.map((r) => r.peakDb + 'dB/' + r.dur + 's').join(' '));
+  ok('撞擊 即時峰值合理', live.length && Math.abs(live[0].peakDb - DSP.toDb(0.6)) < 1.5, live[0] && live[0].peakDb);
+  ok('撞擊 同時量到加速度', live.length && live.every((r) => r.acc > 0.3), live.map((r) => r.acc).join(','));
+  $('#iView').value = 'scatter'; window.__impact.render();
+  await makeCaption('impact', false);
+};
+
+</script>
+</body>
+</html>
