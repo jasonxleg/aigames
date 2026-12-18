@@ -22,8 +22,14 @@
     --line:#2a4d45; --good-bg:#123c2b; --bad-bg:#452222; --shadow:0 10px 28px rgba(0,0,0,.4); }
 }
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
 body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+img,svg{max-width:100%}
+.hero-row>div,.choice>span:last-child{min-width:0}
+.passage,.question,.choice,.feedback,.hintbox,.mistake,.status,.card p,.route p,.hero p{overflow-wrap:break-word}
+.code-row input,.gate input{min-width:0}
 button,input{font:inherit}
 button{min-height:48px;cursor:pointer}
 .wrap{max-width:980px;margin:0 auto;padding:16px 16px 40px}
@@ -117,6 +123,47 @@ pre.sql{background:#10201c;color:#c9f2df;border-radius:14px;padding:16px;font-si
 .gate-msg{margin-top:14px;border-radius:14px;padding:12px 14px;background:var(--bad-bg);
   border:1px solid var(--bad);line-height:1.65;font-weight:700}
 footer{color:var(--muted);font-size:13px;line-height:1.7;text-align:center;margin-top:22px}
+/* 手機版：避免擠壓、溢出與按鈕歪一邊 */
+@media(max-width:640px){
+  .wrap{padding:12px 12px 32px}
+  .gate{margin-top:20px;padding:22px 18px}
+  .gate .owl{width:88px;height:88px}
+  .gate h1{font-size:30px}
+  .gate form{flex-direction:column}
+  .gate input,.gate form .btn{flex:none;width:100%}
+  .hero{border-radius:22px;padding:20px 18px}
+  .hero-row{gap:12px;align-items:flex-start}
+  .owl{width:56px;height:56px}
+  .hero h1{font-size:27px;line-height:1.2}
+  .hero p{font-size:15px}
+  .stats{gap:8px}
+  .stat{padding:10px 6px;border-radius:14px}
+  .stat b{font-size:22px}
+  .card{border-radius:20px;padding:16px}
+  .route{border-radius:20px;padding:18px}
+  .route h2{font-size:25px;line-height:1.25}
+  .how div{padding:12px}
+  .code-row .btn,.quiz-actions .btn{flex:1 1 140px;min-height:52px;padding:8px 14px}
+  .quiz-top{gap:8px}
+  .chip{padding:7px 11px;font-size:13px}
+  .path{flex:1 1 100%;min-width:0;order:4}
+  .passage{font-size:17px;line-height:1.7;padding:14px;border-radius:14px}
+  .question{font-size:19px;margin:14px 0 12px}
+  .choice{gap:10px;padding:13px 14px;font-size:16px;border-radius:14px}
+  .choice .letter{width:28px;height:28px}
+  .feedback,.hintbox{padding:14px}
+  .big-result .stars{font-size:44px}
+  pre.sql{font-size:12px;padding:12px;overflow-wrap:anywhere}
+  details.card summary{font-size:16px}
+  #copySqlBtn{width:100%;min-height:52px;padding:8px 14px}
+  footer{padding:0 4px}
+}
+@media(max-width:380px){
+  .hero-row{flex-direction:column;align-items:center;text-align:center}
+  .hero p{text-align:left}
+  .quiz-actions .btn{flex-basis:100%}
+  .code-row .btn{flex-basis:100%}
+}
 </style>
 </head>
 <body>
@@ -213,14 +260,24 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;text-align:center;margi
     </div>
 
     <details class="card" id="parentBox">
-      <summary>家長區：第一次開通雲端存檔（只需做一次）</summary>
-      <p class="muted">本頁已接上 Supabase 專案（Seoul 區），但存檔表還沒建立——公開金鑰依設計不能建表。請家長到 Supabase 後台左側 <b>SQL Editor</b>，貼上下面的 SQL 按 Run 一次，雲端存檔就開通了。存的只有星星、練習 RIT 與錯題紀錄，存檔列用內部代碼，不存姓名或學校。入口只接受指定的探險名字（大小寫須完全相符），其他名字會被擋下；這是前端門禁，適合家庭分享連結使用。</p>
+      <summary>家長區：開通／修復雲端存檔（可重複執行）</summary>
+      <p class="muted">本頁已接上 Supabase 專案（Seoul 區）。若上方狀態顯示代碼 401／permission denied，代表存檔表已建立、但還沒給公開金鑰（anon 角色）讀寫權限，進度會讀不到也存不進去。請家長到 Supabase 後台左側 <b>SQL Editor</b> → New query，貼上下面的新版 SQL 按 Run 一次即可修復；這段 SQL 可以重複執行，不會刪掉已有進度。存的只有星星、練習 RIT 與錯題紀錄，存檔列用內部代碼，不存姓名或學校。入口只接受指定的探險名字（大小寫須完全相符），其他名字會被擋下；這是前端門禁，適合家庭分享連結使用。</p>
       <pre class="sql" id="sqlText">create table if not exists public.map_progress (
   id text primary key,
   data jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
 alter table public.map_progress enable row level security;
+grant select, insert, update
+  on public.map_progress to anon;
+grant select, insert, update
+  on public.map_progress to authenticated;
+drop policy if exists "anon can read progress"
+  on public.map_progress;
+drop policy if exists "anon can insert progress"
+  on public.map_progress;
+drop policy if exists "anon can update progress"
+  on public.map_progress;
 create policy "anon can read progress"
   on public.map_progress for select to anon using (true);
 create policy "anon can insert progress"
@@ -624,18 +681,32 @@ function sbHeaders(extra){
   if(extra) for(var k in extra) h[k] = extra[k];
   return h;
 }
-function cloudError(status){
+function cloudError(status, detail){
+  if(status===401 || status===403)
+    return "雲端存檔權限還沒開（代碼 " + status + "）：存檔表已建立，但還沒給公開金鑰讀寫權限，所以讀不到也存不進去。請家長展開下方「家長區」，複製新版 SQL 貼到 Supabase SQL Editor 按 Run 一次，再回來按「重新讀取進度」。在那之前，進度先留在這個頁面，練習照常玩。" +
+      (detail ? "（系統訊息：" + detail + "）" : "");
   if(status===404) return "雲端存檔還沒開通：請家長展開下方「家長區」，把 SQL 貼到 Supabase 執行一次。在那之前，進度先留在這個頁面，練習照常玩。";
-  return "雲端連線失敗（代碼 " + status + "）。進度先留在這個頁面，稍後再按存檔試試。";
+  return "雲端連線失敗（代碼 " + status + "）。進度先留在這個頁面，稍後再按存檔試試。" +
+    (detail ? "（系統訊息：" + detail + "）" : "");
 }
+function readError(r){
+  return r.text().then(function(t){
+    var detail = "";
+    try { var j = JSON.parse(t); detail = j.hint || j.message || ""; } catch(e) {}
+    throw { status:r.status, detail:detail };
+  });
+}
+var loadPromise = null;
+var loadPending = false;
 function loadProgress(){
-  if(!validCode()) return;
+  if(!validCode()) return Promise.resolve(false);
+  loadPending = true;
   $("loadBtn").disabled = true;
   setStatus("正在雲端讀取你的進度……");
-  fetch(SUPABASE_URL + "/rest/v1/map_progress?id=eq." + encodeURIComponent(code) + "&select=data",
+  loadPromise = fetch(SUPABASE_URL + "/rest/v1/map_progress?id=eq." + encodeURIComponent(code) + "&select=data",
     { headers: sbHeaders() })
   .then(function(r){
-    if(!r.ok) throw { status:r.status };
+    if(!r.ok) return readError(r);
     return r.json();
   }).then(function(rows){
     if(rows.length && rows[0].data && typeof rows[0].data === "object"){
@@ -651,22 +722,25 @@ function loadProgress(){
       setStatus("還沒有存檔紀錄，沒關係——玩完一次探險，就會自動建立你的檔案。", "ok");
     }
   }).catch(function(e){
-    setStatus(cloudError(e && e.status), "warn");
-  }).then(function(){ $("loadBtn").disabled = false; });
+    setStatus(cloudError(e && e.status, e && e.detail), "warn");
+  }).then(function(){ loadPending = false; $("loadBtn").disabled = false; });
+  return loadPromise;
 }
 function saveProgress(silent){
   if(!validCode()) return Promise.resolve(false);
+  if(loadPending && loadPromise)
+    return loadPromise.then(function(){ return saveProgress(silent); });
   if(!silent) setStatus("存檔中……");
   return fetch(SUPABASE_URL + "/rest/v1/map_progress", {
     method:"POST",
     headers: sbHeaders({ "Prefer":"resolution=merge-duplicates,return=minimal" }),
     body: JSON.stringify({ id:code, data:progress, updated_at:new Date().toISOString() })
   }).then(function(r){
-    if(!r.ok) throw { status:r.status };
+    if(!r.ok) return readError(r);
     setStatus("存檔成功！星星和進度已存到雲端，換裝置輸入同一個探險名字就能接著玩。", "ok");
     return true;
   }).catch(function(e){
-    setStatus(cloudError(e && e.status), "warn");
+    setStatus(cloudError(e && e.status, e && e.detail), "warn");
     return false;
   });
 }
@@ -755,10 +829,12 @@ function answer(i){
     "</h3><div>" + esc(q.explanationZh) + "</div>" +
     (q.vocabZh ? '<div class="vocab">單字小抄：' + esc(q.vocabZh) + "</div>" : "");
   $("hintBtn").classList.add("hidden");
+  saveProgress(true);
   var nb = $("nextBtn");
   nb.textContent = session.n >= session.total ? "看探險結果 →" : "下一題 →";
   nb.classList.remove("hidden");
-  nb.focus();
+  /* 手機上 focus 會自動捲動、畫面跳走，只在桌機鍵盤操作時聚焦 */
+  if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) nb.focus();
 }
 function finishSession(){
   var s = session;
@@ -788,7 +864,7 @@ function finishSession(){
     saveProgress(true).then(function(ok){
       $("resultSave").textContent = ok
         ? "已自動存檔到雲端。"
-        : "雲端存檔還沒開通，進度先留在這個頁面；請家長看首頁「家長區」開通一次。";
+        : "雲端存檔失敗，進度先留在這個頁面（先不要關掉）；請家長回首頁看「雲端存檔」狀態，並依「家長區」的新版 SQL 修復一次。";
     });
   } else {
     $("resultSave").textContent = "";
@@ -810,7 +886,9 @@ $("hintBtn").addEventListener("click", function(){
 $("nextBtn").addEventListener("click", function(){
   if(session.n >= session.total) finishSession(); else nextQuestion();
 });
-$("quitBtn").addEventListener("click", function(){ renderStats(); show("homeView"); });
+$("quitBtn").addEventListener("click", function(){
+  renderStats(); show("homeView"); saveProgress(true);
+});
 $("againBtn").addEventListener("click", function(){ startSession(session.subject); });
 $("homeBtn").addEventListener("click", function(){ renderStats(); show("homeView"); });
 $("copySqlBtn").addEventListener("click", function(){
@@ -842,7 +920,9 @@ $("gateForm").addEventListener("submit", function(ev){
   }
 });
 renderStats();
-$("gateInput").focus();
+/* 手機一開頁就 focus 會彈出鍵盤並捲動畫面，只在桌機自動聚焦 */
+if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches)
+  $("gateInput").focus();
 </script>
 </body>
 </html>
