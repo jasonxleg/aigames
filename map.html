@@ -259,7 +259,8 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;text-align:center;margi
       <div id="mistakeList"><p class="muted">寶箱還是空的。探險中答錯的題目會收進來，之後可以回來複習。</p></div>
     </div>
 
-    <details class="card" id="parentBox">
+    <!-- 雲端存檔正常時隱藏；只有存檔權限／開通出錯時才由 cloudError 自動顯示 -->
+    <details class="card hidden" id="parentBox">
       <summary>家長區：開通／修復雲端存檔（可重複執行）</summary>
       <p class="muted">本頁已接上 Supabase 專案（Seoul 區）。若上方狀態顯示代碼 401／permission denied，代表存檔表已建立、但還沒給公開金鑰（anon 角色）讀寫權限，進度會讀不到也存不進去。請家長到 Supabase 後台左側 <b>SQL Editor</b> → New query，貼上下面的新版 SQL 按 Run 一次即可修復；這段 SQL 可以重複執行，不會刪掉已有進度。存的只有星星、練習 RIT 與錯題紀錄，存檔列用內部代碼，不存姓名或學校。入口只接受指定的探險名字（大小寫須完全相符），其他名字會被擋下；這是前端門禁，適合家庭分享連結使用。</p>
       <pre class="sql" id="sqlText">create table if not exists public.map_progress (
@@ -682,6 +683,8 @@ function sbHeaders(extra){
   return h;
 }
 function cloudError(status, detail){
+  if(status===401 || status===403 || status===404)
+    $("parentBox").classList.remove("hidden");
   if(status===401 || status===403)
     return "雲端存檔權限還沒開（代碼 " + status + "）：存檔表已建立，但還沒給公開金鑰讀寫權限，所以讀不到也存不進去。請家長展開下方「家長區」，複製新版 SQL 貼到 Supabase SQL Editor 按 Run 一次，再回來按「重新讀取進度」。在那之前，進度先留在這個頁面，練習照常玩。" +
       (detail ? "（系統訊息：" + detail + "）" : "");
