@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="四年級 MAP 風格探險練習：Reading 與 Language Usage 自適應出題、教練提示、星星獎勵與雲端存檔。">
+<link rel="icon" href="data:,">
+<title>MAP 探險練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8f4f1; --panel:#ffffff; --panel2:#f2faf7; --ink:#17352f; --muted:#5b7670;
+  --teal:#0e7c6f; --teal-dark:#0a5c53; --coral:#ff7a59; --amber:#ffb703; --sky:#2a9dcc;
+  --purple:#7b5ea7; --line:#d7e8e2; --good:#1d9e6c; --good-bg:#e2f6ec; --bad:#d64545; --bad-bg:#fdecec;
+  --shadow:0 10px 28px rgba(10,70,60,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d201c; --panel:#16302a; --panel2:#1b3a33; --ink:#eaf6f2; --muted:#a9c6be;
+    --line:#2a4d45; --good-bg:#123c2b; --bad-bg:#452222; --shadow:0 10px 28px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input{font:inherit}
+button{min-height:48px;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px 40px}
+.hero{background:linear-gradient(135deg,#0a5c53,#0e7c6f 55%,#2a9dcc);color:#fff;border-radius:28px;
+  padding:26px 24px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:190px;height:190px;border-radius:50%;
+  background:rgba(255,183,3,.28)}
+.hero::before{content:"";position:absolute;right:70px;bottom:-70px;width:150px;height:150px;border-radius:50%;
+  background:rgba(255,255,255,.14)}
+.hero h1{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-size:clamp(30px,6vw,46px);margin:0 0 6px;position:relative;z-index:1}
+.hero p{margin:0;font-size:16px;line-height:1.65;max-width:620px;position:relative;z-index:1}
+.hero-row{display:flex;gap:18px;align-items:center;position:relative;z-index:1}
+.owl{flex:0 0 auto;width:92px;height:92px}
+@media(max-width:560px){.owl{width:66px;height:66px}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 10px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:"Baloo 2",sans-serif;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted);font-weight:700}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:var(--shadow);margin:14px 0}
+.card h2{margin:0 0 8px;font-size:21px}
+.card p{line-height:1.7;margin:6px 0}
+.muted{color:var(--muted);font-size:14px;line-height:1.65}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media(max-width:680px){.routes{grid-template-columns:1fr}}
+.route{border-radius:24px;padding:22px;color:#fff;box-shadow:var(--shadow);border:0;text-align:left;width:100%}
+.route.reading{background:linear-gradient(140deg,#ff7a59,#f45d7a)}
+.route.language{background:linear-gradient(140deg,#7b5ea7,#2a9dcc)}
+.route .tag{display:inline-block;background:rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:900}
+.route h2{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-size:30px;margin:10px 0 4px}
+.route p{margin:0;line-height:1.65;font-size:15px}
+.route .go{margin-top:16px;display:inline-block;background:#fff;color:#17352f;font-weight:900;
+  border-radius:999px;padding:10px 20px;font-size:16px}
+.route .rit{font-family:"Baloo 2",sans-serif;font-size:15px;opacity:.95;margin-top:10px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+@media(max-width:680px){.how{grid-template-columns:1fr}}
+.how div{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;line-height:1.65;font-size:15px}
+.how b{display:block;margin-bottom:4px}
+.code-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.code-row input{flex:1 1 200px;min-height:52px;border-radius:14px;border:2px solid var(--line);
+  background:var(--panel2);color:var(--ink);padding:0 16px;font-size:17px;font-weight:700}
+.btn{border:0;border-radius:14px;padding:0 22px;font-weight:900;font-size:16px;background:var(--teal);color:#fff}
+.btn.secondary{background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
+.btn.amber{background:var(--amber);color:#4a3200}
+.btn:disabled{opacity:.55;cursor:wait}
+.status{margin-top:12px;border-radius:14px;padding:12px 14px;background:var(--panel2);border:1px dashed var(--line);
+  font-size:14px;line-height:1.65}
+.status.ok{border-style:solid;border-color:var(--good);background:var(--good-bg)}
+.status.warn{border-style:solid;border-color:var(--amber)}
+.hidden{display:none!important}
+/* quiz */
+.quiz-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:900;font-size:14px}
+.path{display:flex;gap:6px;flex:1;min-width:180px}
+.dot{flex:1;height:12px;border-radius:999px;background:var(--line)}
+.dot.done{background:var(--amber)}
+.dot.now{background:var(--coral)}
+.passage{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:18px;
+  font-size:18px;line-height:1.75;white-space:pre-wrap}
+.question{font-size:21px;font-weight:900;line-height:1.55;margin:18px 0 14px}
+.choices{display:grid;gap:10px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--panel);
+  border:2px solid var(--line);border-radius:16px;padding:15px 16px;font-size:17px;line-height:1.55;color:var(--ink)}
+.choice .letter{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--panel2);
+  border:2px solid var(--line);display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800}
+.choice:hover{border-color:var(--teal)}
+.choice.correct{border-color:var(--good);background:var(--good-bg)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.choice:disabled{cursor:default;opacity:1}
+.hintbox{margin-top:14px;background:#fff7e0;border:1px solid var(--amber);color:#5c4300;border-radius:16px;padding:14px 16px;line-height:1.7}
+@media (prefers-color-scheme: dark){.hintbox{background:#3d320f;color:#ffe9a8}}
+.feedback{margin-top:16px;border-radius:18px;padding:18px;line-height:1.75}
+.feedback.good{background:var(--good-bg);border:1px solid var(--good)}
+.feedback.bad{background:var(--bad-bg);border:1px solid var(--bad)}
+.feedback h3{margin:0 0 6px;font-size:20px}
+.feedback .vocab{font-size:14px;color:var(--muted);margin-top:8px}
+.quiz-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.big-result{text-align:center;padding:8px 0}
+.big-result .stars{font-family:"Baloo 2",sans-serif;font-size:52px;color:var(--amber);line-height:1}
+.mistake{border-top:1px solid var(--line);padding:12px 0;line-height:1.65}
+.mistake:first-of-type{border-top:0}
+details.card summary{cursor:pointer;font-weight:900;font-size:17px;min-height:36px;display:flex;align-items:center}
+pre.sql{background:#10201c;color:#c9f2df;border-radius:14px;padding:16px;font-size:13px;line-height:1.6;
+  white-space:pre-wrap;word-break:break-word}
+.gate{max-width:520px;margin:8vh auto 0;text-align:center}
+.gate .owl{width:110px;height:110px;margin:0 auto}
+.gate h1{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-size:34px;margin:10px 0 6px}
+.gate form{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.gate input{flex:1 1 220px;min-height:56px;border-radius:14px;border:2px solid var(--line);
+  background:var(--panel2);color:var(--ink);padding:0 16px;font-size:18px;font-weight:700;text-align:center}
+.gate-msg{margin-top:14px;border-radius:14px;padding:12px 14px;background:var(--bad-bg);
+  border:1px solid var(--bad);line-height:1.65;font-weight:700}
+footer{color:var(--muted);font-size:13px;line-height:1.7;text-align:center;margin-top:22px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- GATE -->
+  <section id="gateView">
+    <div class="card gate">
+      <svg class="owl" viewBox="0 0 100 100" role="img" aria-label="貓頭鷹教練">
+        <ellipse cx="50" cy="54" rx="36" ry="40" fill="#ffb703"/>
+        <ellipse cx="50" cy="66" rx="22" ry="24" fill="#ffe9a8"/>
+        <circle cx="36" cy="42" r="13" fill="#fff"/><circle cx="64" cy="42" r="13" fill="#fff"/>
+        <circle cx="36" cy="43" r="6" fill="#17352f"/><circle cx="64" cy="43" r="6" fill="#17352f"/>
+        <path d="M44 54 L56 54 L50 63 Z" fill="#ff7a59"/>
+        <path d="M22 22 L34 12 L36 26 Z" fill="#f59e0b"/><path d="M78 22 L66 12 L64 26 Z" fill="#f59e0b"/>
+      </svg>
+      <h1>MAP 探險練習</h1>
+      <p>這是專屬探險入口。請輸入你的探險名字，貓頭鷹教練確認後就會開門。</p>
+      <form id="gateForm">
+        <input id="gateInput" type="text" placeholder="輸入探險名字" autocomplete="off"
+          autocapitalize="off" spellcheck="false" aria-label="探險名字">
+        <button class="btn" type="submit">開門出發</button>
+      </form>
+      <div class="gate-msg hidden" id="gateMsg" role="alert">這個名字不能進入喔。請確認拼法和大小寫，再試一次。</div>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section id="homeView" class="hidden">
+    <div class="hero">
+      <div class="hero-row">
+        <svg class="owl" viewBox="0 0 100 100" role="img" aria-label="貓頭鷹教練">
+          <ellipse cx="50" cy="54" rx="36" ry="40" fill="#ffb703"/>
+          <ellipse cx="50" cy="66" rx="22" ry="24" fill="#ffe9a8"/>
+          <circle cx="36" cy="42" r="13" fill="#fff"/><circle cx="64" cy="42" r="13" fill="#fff"/>
+          <circle cx="36" cy="43" r="6" fill="#17352f"/><circle cx="64" cy="43" r="6" fill="#17352f"/>
+          <path d="M44 54 L56 54 L50 63 Z" fill="#ff7a59"/>
+          <path d="M22 22 L34 12 L36 26 Z" fill="#f59e0b"/><path d="M78 22 L66 12 L64 26 Z" fill="#f59e0b"/>
+        </svg>
+        <div>
+          <h1>MAP 探險練習</h1>
+          <p>我是貓頭鷹教練！這裡像真正的 MAP 一樣會「跟著你調整」：答對，下一題難一點點；答錯，我們退一步找線索。一次 10 題，慢慢來，沒有計時。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats" aria-label="我的進度">
+      <div class="stat"><b id="statStars">0</b><span>星星 Stars</span></div>
+      <div class="stat"><b id="statSessions">0</b><span>完成探險次數</span></div>
+      <div class="stat"><b id="statReading">207</b><span>Reading 練習 RIT</span></div>
+      <div class="stat"><b id="statLanguage">216</b><span>Language 練習 RIT</span></div>
+    </div>
+
+    <div class="routes">
+      <button class="route reading" id="startReading" type="button">
+        <span class="tag">路線一 · 故事與文章</span>
+        <h2>Reading 閱讀探險</h2>
+        <p>文學故事、資訊文章、詞彙猜意思。先讀短文，再找證據回答。</p>
+        <div class="rit">出發點 RIT 207 · 10 題</div>
+        <span class="go">出發 →</span>
+      </button>
+      <button class="route language" id="startLanguage" type="button">
+        <span class="tag">路線二 · 句子工坊</span>
+        <h2>Language 語言探險</h2>
+        <p>文法、標點拼字、把句子修得更好。像編輯一樣找小錯誤。</p>
+        <div class="rit">出發點 RIT 216 · 10 題</div>
+        <span class="go">出發 →</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>教練的解題三招</h2>
+      <div class="how">
+        <div><b>1. 先看題目問什麼</b>是問主旨、推論，還是單字意思？先知道要找什麼，再回文章找。</div>
+        <div><b>2. 回文章找證據</b>正確答案通常能在文章裡指出一句話當證據，不要只靠感覺。</div>
+        <div><b>3. 先刪掉不可能的</b>太絕對、離題、只講小細節的選項先劃掉，剩下再二選一。</div>
+      </div>
+      <p class="muted">卡住時可以按「教練提示」，我會給你找線索的方法，不會直接告訴你答案。答完每一題都有中文解說，錯了也沒關係——錯題會收進下面的錯題寶箱，複習一次就記住了。</p>
+    </div>
+
+    <div class="card">
+      <h2>雲端存檔（換裝置也不怕）</h2>
+      <p>進門後會自動讀取你的星星和進度，玩完也會自動存到雲端。換一台裝置，輸入同一個探險名字就能接著玩。</p>
+      <div class="code-row">
+        <button class="btn" id="loadBtn" type="button">重新讀取進度</button>
+        <button class="btn secondary" id="saveBtn" type="button">立即存檔</button>
+      </div>
+      <div class="status" id="cloudStatus">正在連接雲端……</div>
+    </div>
+
+    <div class="card" id="mistakeCard">
+      <h2>錯題寶箱</h2>
+      <div id="mistakeList"><p class="muted">寶箱還是空的。探險中答錯的題目會收進來，之後可以回來複習。</p></div>
+    </div>
+
+    <details class="card" id="parentBox">
+      <summary>家長區：第一次開通雲端存檔（只需做一次）</summary>
+      <p class="muted">本頁已接上 Supabase 專案（Seoul 區），但存檔表還沒建立——公開金鑰依設計不能建表。請家長到 Supabase 後台左側 <b>SQL Editor</b>，貼上下面的 SQL 按 Run 一次，雲端存檔就開通了。存的只有星星、練習 RIT 與錯題紀錄，存檔列用內部代碼，不存姓名或學校。入口只接受指定的探險名字（大小寫須完全相符），其他名字會被擋下；這是前端門禁，適合家庭分享連結使用。</p>
+      <pre class="sql" id="sqlText">create table if not exists public.map_progress (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.map_progress enable row level security;
+create policy "anon can read progress"
+  on public.map_progress for select to anon using (true);
+create policy "anon can insert progress"
+  on public.map_progress for insert to anon with check (true);
+create policy "anon can update progress"
+  on public.map_progress for update to anon
+  using (true) with check (true);</pre>
+      <button class="btn amber" id="copySqlBtn" type="button">複製這段 SQL</button>
+      <p class="muted">出發點 Reading RIT 207、Language Usage RIT 216 來自最近一次 MAP 成績，頁面上的 RIT 是「練習估計」，不是官方分數。題目皆為依 MAP 題型原創的練習題，非真實考題。</p>
+    </details>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quizView" class="hidden">
+    <div class="quiz-top">
+      <span class="chip" id="quizSubject">Reading</span>
+      <span class="chip" id="quizCount">第 1 / 10 題</span>
+      <span class="chip" id="quizRit">難度 RIT 207</span>
+      <div class="path" id="quizPath" aria-hidden="true"></div>
+    </div>
+    <div class="card">
+      <p class="muted" id="quizSkill" style="margin-top:0"></p>
+      <div class="passage hidden" id="quizPassage"></div>
+      <p class="question" id="quizQuestion"></p>
+      <div class="choices" id="quizChoices"></div>
+      <div class="hintbox hidden" id="quizHint"></div>
+      <div class="feedback hidden" id="quizFeedback"></div>
+      <div class="quiz-actions">
+        <button class="btn secondary" id="hintBtn" type="button">教練提示</button>
+        <button class="btn hidden" id="nextBtn" type="button">下一題 →</button>
+        <button class="btn secondary" id="quitBtn" type="button">先休息，回首頁</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="resultView" class="hidden">
+    <div class="card big-result">
+      <div class="stars" id="resultStars">★ 0</div>
+      <h2 id="resultTitle">探險完成！</h2>
+      <p id="resultText"></p>
+      <p class="muted" id="resultSave"></p>
+      <div class="quiz-actions" style="justify-content:center">
+        <button class="btn" id="againBtn" type="button">再探險一次</button>
+        <button class="btn secondary" id="homeBtn" type="button">回首頁</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>這次的複習</h2>
+      <div id="resultReview"></div>
+    </div>
+  </section>
+
+  <footer>MAP 探險練習 · 四年級 · Reading 出發 RIT 207 / Language Usage 出發 RIT 216<br>練習估計不是官方 MAP 分數；題目為原創 MAP 風格練習題。</footer>
+</main>
+<script>
+"use strict";
+var SUPABASE_URL = "https://fgemierprrwvzhxfqcty.supabase.co";
+var SUPABASE_KEY = "sb_publishable_ahBCeuUonPevmQO9wVC_ew_uGJZVPyS";
+var BASE = { reading: 207, language: 216 };
+var STRAND_LABEL = { literary:"文學閱讀 Literary", informational:"資訊閱讀 Informational", vocabulary:"詞彙 Vocabulary",
+  writing:"寫作修訂 Writing", grammar:"文法 Grammar", mechanics:"標點拼字 Mechanics" };
+var BANK = [
+  ({ subject:"reading", strand:"literary", rit:195, skill:"Character trait",
+    passage:"Mia saw her little brother struggling to reach the cookie jar. She could have laughed, but instead she pulled over a stool and held it steady while he climbed up. \"Teamwork,\" she said with a grin.",
+    question:"Which word best describes Mia?", choices:["Selfish","Helpful","Careless","Shy"], answerIndex:1,
+    hintZh:"找 Mia「做了什麼事」，不要只看她說了什麼。動作最能看出個性。",
+    explanationZh:"Mia 搬椅子還扶穩讓弟弟爬上去，這是 helpful（樂於助人）。Selfish 是自私，剛好相反；careless 粗心、shy 害羞都沒有證據。",
+    vocabZh:"struggling = 努力掙扎；steady = 穩穩地" }),
+  ({ subject:"reading", strand:"literary", rit:205, skill:"Theme",
+    passage:"Every morning, Old Chen watered the tiny sprout behind his shop, even when neighbors said it would never grow in the shade. Months later, a green vine covered the whole wall, and birds nested in its leaves. \"See?\" he smiled. \"Good things take time.\"",
+    question:"What is the theme of this story?", choices:["Birds like to build nests in vines.","Shops should plant vines on their walls.","Patience and care can help small things grow.","Neighbors are usually wrong about plants."], answerIndex:2,
+    hintZh:"主題是整篇故事想教你的道理，不是某一個小細節。想想結尾那句話。",
+    explanationZh:"老陳每天澆水、等了好幾個月，小芽長成藤蔓，呼應結尾 Good things take time，所以主題是耐心與照顧能讓小東西成長。其他選項只是細節或太武斷。",
+    vocabZh:"sprout = 幼芽；shade = 陰影處；vine = 藤蔓" }),
+  ({ subject:"reading", strand:"literary", rit:215, skill:"Inference",
+    passage:"When the final whistle blew, Jay stared at the scoreboard: 2–1. His shoulders dropped. Then he jogged over to the other team's goalie, shook her hand, and said, \"That save in the last minute was amazing.\" On the bus home, he was already sketching plays for next week's practice.",
+    question:"What can the reader infer about Jay?", choices:["He plans to quit soccer after losing.","He is disappointed but respects his opponents and wants to improve.","He did not care about the game at all.","He thinks the goalie cheated."], answerIndex:1,
+    hintZh:"推論 = 文中線索 + 你的判斷。注意他先「肩膀垮下」，後來又做了兩件事。",
+    explanationZh:"肩膀垮下表示失望，但他去握手稱讚對方、回家還畫戰術，表示尊重對手又想進步。其他選項都和他的行為相反或沒有證據。",
+    vocabZh:"goalie = 守門員；sketching = 畫草圖；plays = 戰術" }),
+  ({ subject:"reading", strand:"literary", rit:225, skill:"Figurative language",
+    passage:"\"The city never really sleeps,\" Grandma said, watching the night market glow. \"It just changes its clothes — suits in the morning, aprons and steam at night.\"",
+    question:"What does Grandma mean by \"changes its clothes\"?", choices:["People in the city wear different outfits at night.","The city feels different at night because different activities happen.","The night market sells clothes and food.","Grandma wants to buy new clothes at the market."], answerIndex:1,
+    hintZh:"這是比喻：城市不會真的換衣服。想想早上（西裝）和晚上（圍裙、蒸氣）各代表什麼生活。",
+    explanationZh:"西裝代表白天上班，圍裙和蒸氣代表夜市小吃；城市「換衣服」是說它晚上換了另一種樣子與活動，所以選 B。A 太字面，C、D 只是抓到小細節。",
+    vocabZh:"apron = 圍裙；steam = 蒸氣；glow = 發光" }),
+  ({ subject:"reading", strand:"informational", rit:195, skill:"Main idea",
+    passage:"Bees do an important job. As they fly from flower to flower drinking nectar, pollen sticks to their bodies. When they visit the next flower, some pollen rubs off. This helps plants make seeds and fruit. Without bees, many of the foods we eat would disappear.",
+    question:"What is the main idea of this passage?", choices:["Bees like drinking nectar.","Pollen is sticky.","Bees help plants make seeds and fruit.","Fruit grows on flowers."], answerIndex:2,
+    hintZh:"主旨要能「罩住整段」。每個句子都在講蜜蜂幫植物做什麼事？",
+    explanationZh:"整段都在說蜜蜂傳播花粉、幫助植物結種子和果實，這是主旨。其他選項只是其中一句的小細節，太窄了。",
+    vocabZh:"nectar = 花蜜；pollen = 花粉" }),
+  ({ subject:"reading", strand:"informational", rit:210, skill:"Text structure",
+    passage:"Sea turtles face a problem: plastic bags floating in the ocean look like jellyfish, a favorite food. Turtles that eat plastic can become very sick. To help, many coastal towns now ban single-use plastic bags and organize beach cleanups, so fewer bags reach the sea.",
+    question:"How is this passage mostly organized?", choices:["Compare and contrast","Problem and solution","Sequence of events","Cause and effect only"], answerIndex:1,
+    hintZh:"先看前半段在講什麼，再看後半段。關鍵字 problem、To help 是大線索。",
+    explanationZh:"前半提出問題（海龜誤食塑膠袋），後半給解法（禁用塑膠袋、淨灘），所以是 problem and solution。",
+    vocabZh:"coastal = 沿海的；ban = 禁止；single-use = 一次性的" }),
+  ({ subject:"reading", strand:"informational", rit:220, skill:"Author's purpose",
+    passage:"Imagine biting into a strawberry in January. Thanks to greenhouses, that is now possible in cold places. Inside these glass buildings, farmers control light, water, and temperature, so plants grow all year. Greenhouses use energy, but new solar designs are cutting that cost — bringing summer flavors to winter tables.",
+    question:"Why did the author most likely write this passage?", choices:["To persuade readers to stop eating strawberries","To explain how greenhouses let plants grow all year","To tell a story about a farmer in winter","To compare strawberries with other fruit"], answerIndex:1,
+    hintZh:"作者目的看整篇在做什麼：說故事？說服？還是介紹一個東西怎麼運作？",
+    explanationZh:"整篇在說明溫室如何控制光、水、溫度讓植物全年生長，是 explain（解釋說明）。沒有要你別吃草莓，也不是故事。",
+    vocabZh:"greenhouse = 溫室；solar = 太陽能的" }),
+  ({ subject:"reading", strand:"vocabulary", rit:200, skill:"Vocabulary in context",
+    passage:"The hikers were exhausted after climbing for six hours. They dropped their backpacks and sat down, too tired to even talk.",
+    question:"What does \"exhausted\" mean in this sentence?", choices:["Very hungry","Extremely tired","A little lost","Excited and happy"], answerIndex:1,
+    hintZh:"把選項代回句子讀讀看，再找後面的線索：too tired to even talk。",
+    explanationZh:"後面說累到連話都說不出來，所以 exhausted = 極度疲倦。代入其他選項都和後文矛盾。",
+    vocabZh:"exhausted = 筋疲力盡的；hiker = 登山客" }),
+  ({ subject:"reading", strand:"vocabulary", rit:212, skill:"Prefix / root",
+    passage:"The scientist wanted to reexamine the fossil. She had studied it once before, but new tools might reveal details she had missed.",
+    question:"The prefix \"re-\" in \"reexamine\" means —", choices:["not","before","again","under"], answerIndex:2,
+    hintZh:"re- 常出現在 repeat、return、rewrite 裡。想想這些字共同的意思。",
+    explanationZh:"re- 表示「再一次」：reexamine 是再次檢查，文中也說她以前研究過。not 是 un-/in-，before 是 pre-。",
+    vocabZh:"fossil = 化石；reveal = 揭露、顯現" }),
+  ({ subject:"reading", strand:"vocabulary", rit:222, skill:"Multiple-meaning word",
+    passage:"The coach asked the team to draw up a new play, but Sam just wanted to draw a picture of the trophy.",
+    question:"In the first part of the sentence, \"draw up\" means —", choices:["to sketch a picture","to create or prepare a plan","to pull something upward","to finish a game with equal scores"], answerIndex:1,
+    hintZh:"同一個字在不同句子意思不同。看 draw up 後面接的是 play（戰術），不是 picture。",
+    explanationZh:"draw up a play 是「擬定戰術」，和後面 draw a picture（畫圖）形成對比，所以選 B。",
+    vocabZh:"trophy = 獎盃；play = （球賽）戰術" }),
+  ({ subject:"language", strand:"grammar", rit:200, skill:"Subject-verb agreement",
+    passage:"", question:"Which sentence is correct?",
+    choices:["The dogs runs in the park.","The dog run in the park.","The dogs run in the park.","The dog running in the park."], answerIndex:2,
+    hintZh:"先找主詞是單數還是複數，再看動詞有沒有配合。複數主詞，動詞通常不加 s。",
+    explanationZh:"dogs 是複數，動詞用 run（不加 s），所以 C 正確。A、B 主詞動詞不配合，D 沒有完整的動詞。",
+    vocabZh:"" }),
+  ({ subject:"language", strand:"grammar", rit:212, skill:"Verb tense",
+    passage:"Yesterday, our class ___ a volcano model for the science fair. Tomorrow we will show it to the judges.",
+    question:"Which word best completes the sentence?", choices:["builds","built","will build","building"], answerIndex:1,
+    hintZh:"時間線索在句首：Yesterday 是過去，動詞要用過去式。",
+    explanationZh:"Yesterday 表示過去，所以用 built。builds 是現在式，will build 是未來，building 不能單獨當動詞。",
+    vocabZh:"volcano = 火山；judge = 評審" }),
+  ({ subject:"language", strand:"grammar", rit:220, skill:"Pronoun agreement",
+    passage:"Each of the students brought ___ own lunch to the picnic.",
+    question:"Which word best completes the sentence?", choices:["their","his or her","its","they"], answerIndex:1,
+    hintZh:"Each 是「每一個」，文法上是單數。代名詞要和單數主詞配合。",
+    explanationZh:"Each 是單數，正式寫法用 his or her。their/they 是複數，its 用在東西不是人。",
+    vocabZh:"each = 每一個（單數）" }),
+  ({ subject:"language", strand:"mechanics", rit:198, skill:"Capitalization",
+    passage:"", question:"Which sentence uses capital letters correctly?",
+    choices:["We visited taipei last april.","We visited Taipei last April.","we visited Taipei last April.","We visited Taipei last april."], answerIndex:1,
+    hintZh:"專有名詞要大寫：城市名、月份名。句首第一個字也要大寫。",
+    explanationZh:"Taipei（城市）和 April（月份）都是專有名詞要大寫，句首 We 也大寫，所以選 B。",
+    vocabZh:"" }),
+  ({ subject:"language", strand:"mechanics", rit:210, skill:"Apostrophes",
+    passage:"", question:"Which sentence is punctuated correctly?",
+    choices:["The cats' toys are under the sofa.","The cats toy's are under the sofa.","The cat's toys is under the sofa.","The cats toys' are under the sofa."], answerIndex:0,
+    hintZh:"先想：是幾隻貓的玩具？複數所有格的撇號放在 s 後面。",
+    explanationZh:"cats' 表示「好幾隻貓的」，撇號在 s 後面，動詞 are 也配合複數 toys，所以 A 正確。",
+    vocabZh:"sofa = 沙發" }),
+  ({ subject:"language", strand:"mechanics", rit:218, skill:"Commas in a series",
+    passage:"", question:"Which sentence uses commas correctly?",
+    choices:["For the trip we packed sandwiches, fruit and, juice.","For the trip, we packed sandwiches, fruit, and juice.","For the trip we packed, sandwiches fruit and juice.","For, the trip we packed sandwiches fruit, and juice."], answerIndex:1,
+    hintZh:"列舉三樣東西時，每樣之間用逗號隔開；開頭的介系詞片語後也常加逗號。",
+    explanationZh:"B 在 For the trip 後加逗號，列舉 sandwiches, fruit, and juice 也正確。其他選項逗號位置都錯。",
+    vocabZh:"pack = 打包" }),
+  ({ subject:"language", strand:"writing", rit:205, skill:"Best closing sentence",
+    passage:"Paragraph: \"Riding a bike to school has many benefits. It saves money on bus fare, and it gives you exercise before class. Best of all, you never have to wait in traffic. ___\"",
+    question:"Which sentence best completes the paragraph?", choices:["My bike is painted bright red.","For these reasons, more students should try biking to school.","Buses can carry many people at once.","I learned to ride a bike when I was six."], answerIndex:1,
+    hintZh:"結尾句要「收尾」：重述主旨或呼籲行動，不要突然講新話題。",
+    explanationZh:"整段在講騎車上學的好處，結尾呼籲更多學生騎車，正好收尾。其他選項是新細節或離題。",
+    vocabZh:"benefit = 好處；fare = 車資" }),
+  ({ subject:"language", strand:"writing", rit:215, skill:"Transitions",
+    passage:"\"The museum was crowded. ___, we still had a wonderful time looking at the dinosaur fossils.\"",
+    question:"Which transition best completes the sentence?", choices:["For example","However","First","As a result"], answerIndex:1,
+    hintZh:"前後兩句是「相反」還是「因果」？人很多（負面）→ 還是玩得很開心（正面）。",
+    explanationZh:"前後意思相反轉折，用 However（然而）。For example 是舉例，As a result 是結果，都不合邏輯。",
+    vocabZh:"crowded = 擁擠的；fossil = 化石" }),
+  ({ subject:"language", strand:"writing", rit:224, skill:"Precise word choice",
+    passage:"Original sentence: \"The chef put the sauce on the noodles.\"",
+    question:"Which revision uses the most precise and vivid verb?", choices:["The chef got the sauce on the noodles.","The chef drizzled the sauce over the noodles.","The chef did the sauce on the noodles.","The chef was with the sauce on the noodles."], answerIndex:1,
+    hintZh:"精準動詞要讓你「看見畫面」：醬汁是怎麼上去的？",
+    explanationZh:"drizzled（淋、灑）最能描寫把醬汁淋在麵上的動作；got/did 太模糊，was with 不合文法。",
+    vocabZh:"drizzle = 淋灑；vivid = 生動的" }),
+  ({ subject:"reading", strand:"informational", rit:205, skill:"Supporting detail",
+    passage:"Penguins are built for cold water. A thick layer of fat under their skin keeps them warm. Their feathers overlap like roof tiles to block icy water. Even their feet have special blood vessels that reduce heat loss on the ice.",
+    question:"Which detail supports the idea that penguins are built for cold water?", choices:["Penguins eat fish and krill.","A layer of fat keeps penguins warm.","Penguins live in large groups.","Some penguins are very tall."], answerIndex:1,
+    hintZh:"支持細節必須直接證明主旨「為冷水而生」。其他選項有在文中出現嗎？",
+    explanationZh:"脂肪層保暖直接支持主旨。其他選項文中沒提，也和保暖無關。",
+    vocabZh:"overlap = 重疊；vessel = 血管" }),
+  ({ subject:"reading", strand:"literary", rit:200, skill:"Summarize",
+    passage:"Leo lost his library book and searched everywhere — under his bed, in his backpack, even in the fridge. At last, his sister pointed at the couch, where the book sat under a cushion. Leo laughed and promised to keep it on his desk from now on.",
+    question:"Which sentence best summarizes the story?", choices:["Leo's sister likes to read on the couch.","Leo searched for his lost library book and finally found it under a couch cushion.","Libraries lend books to students.","Leo keeps many things in the fridge."], answerIndex:1,
+    hintZh:"摘要要包含「主角 + 主要問題 + 結果」，不要只挑一個好笑的細節。",
+    explanationZh:"B 包含主角、找書的過程和結果。冰箱、姊姊都只是小細節，C 根本沒發生。",
+    vocabZh:"cushion = 坐墊" }),
+  ({ subject:"language", strand:"grammar", rit:226, skill:"Sentence fragment",
+    passage:"", question:"Which of the following is a complete sentence?",
+    choices:["Running through the rain without an umbrella.","Because the bus was late again.","The team celebrated after winning the final game.","Under the old bridge near the river."], answerIndex:2,
+    hintZh:"完整句要有主詞 + 動詞，而且意思完整。Because 開頭的句子通常還沒講完。",
+    explanationZh:"C 有主詞 team 和動詞 celebrated，意思完整。其他都是片段（fragment），缺主詞或動詞或沒講完。",
+    vocabZh:"umbrella = 雨傘" }),
+  ({ subject:"reading", strand:"vocabulary", rit:230, skill:"Connotation",
+    passage:"Two reporters described the same leader. One called her \"determined,\" while the other called her \"stubborn.\"",
+    question:"How do the two words differ?", choices:["They mean exactly the same thing.","\"Determined\" sounds positive, while \"stubborn\" sounds negative.","\"Stubborn\" is more formal than \"determined.\"","\"Determined\" describes appearance, not character."], answerIndex:1,
+    hintZh:"這是 connotation（感情色彩）：意思相近，但一個是稱讚、一個是批評。",
+    explanationZh:"determined（堅定）是正面，stubborn（固執）是負面，雖然都指不輕易改變。這叫詞語的感情色彩。",
+    vocabZh:"determined = 堅定的；stubborn = 固執的" }),
+  ({ subject:"language", strand:"writing", rit:198, skill:"Irrelevant sentence",
+    passage:"Paragraph: \"(1) Our school garden grows tomatoes and cucumbers. (2) Students water the plants every morning. (3) My favorite movie is about a robot. (4) In June, we harvest the vegetables for lunch.\"",
+    question:"Which sentence does NOT belong in the paragraph?", choices:["Sentence 1","Sentence 2","Sentence 3","Sentence 4"], answerIndex:2,
+    hintZh:"找主題：整段在講學校菜園。哪一句突然跳到別的話題？",
+    explanationZh:"第 3 句講電影，和菜園完全無關，是離題句。其他三句都在講菜園。",
+    vocabZh:"cucumber = 小黃瓜；harvest = 收成" }),
+];
+BANK = BANK.concat([
+  { subject:"reading", strand:"literary", rit:190, skill:"Character feeling",
+    passage:"Rain tapped on the tent all night. Sam hugged his flashlight and listened to the wind. In the morning, the sun came out, and he ran outside shouting, \"We made it!\"",
+    question:"How does Sam feel at the end of the story?", choices:["Angry","Proud and relieved","Bored","Confused"], answerIndex:1,
+    hintZh:"比較晚上和早上的動作：晚上抱著手電筒，早上衝出去大喊。心情怎麼變了？",
+    explanationZh:"晚上 Sam 緊張地抱著手電筒，早上太陽出來他衝出去喊「我們做到了！」，是鬆一口氣又自豪，所以選 B。",
+    vocabZh:"relieved = 鬆一口氣的；flashlight = 手電筒" },
+  { subject:"reading", strand:"literary", rit:210, skill:"Point of view",
+    passage:"I watched my sister practice piano every day. At first her songs sounded like falling pots. But she never gave up, and by spring, even I had to admit — she played beautifully.",
+    question:"Who is telling this story?", choices:["The sister","A piano teacher","The sister's brother or sister","A neighbor"], answerIndex:2,
+    hintZh:"找「I」和「my sister」：說話的人和彈琴的人是什麼關係？",
+    explanationZh:"敘述者說 my sister，所以是姊姊（妹妹）的兄弟姊妹在講故事，選 C。彈琴的是 sister 本人，不是敘述者。",
+    vocabZh:"admit = 承認；practice = 練習" },
+  { subject:"reading", strand:"literary", rit:218, skill:"Inference from dialogue",
+    passage:"\"You finished the whole puzzle already?\" Dad asked. \"It only took me three weeks,\" Leo said, grinning. \"Piece of cake.\" Dad raised an eyebrow and pointed at the calendar.",
+    question:"What does Dad's action suggest?", choices:["He believes the puzzle was easy.","He knows Leo is joking about it being easy.","He wants to buy a cake.","He is angry about the calendar."], answerIndex:1,
+    hintZh:"Leo 說 piece of cake（小菜一碟），但花了三週。爸爸挑眉又指日曆，是什麼意思？",
+    explanationZh:"花三週才拼完卻說很簡單，爸爸挑眉指日曆，表示他知道 Leo 在開玩笑。piece of cake 是慣用語「很簡單」，不是真的蛋糕。",
+    vocabZh:"grin = 咧嘴笑；raise an eyebrow = 挑眉" },
+  { subject:"reading", strand:"literary", rit:228, skill:"Theme",
+    passage:"When the lighthouse keeper retired, the town gave him a small lamp. \"You kept the light for strangers,\" the mayor said. \"Now let it keep you company.\" He placed it by his window, and every night it glowed like an old friend.",
+    question:"Which theme does this story best show?", choices:["Retirement is lonely.","Quiet service to others is remembered and honored.","Lamps are useful at night.","Mayors give the best gifts."], answerIndex:1,
+    hintZh:"主題要罩住整篇：他多年為陌生人守燈，鎮上的人怎麼回報他？",
+    explanationZh:"守燈人默默為陌生人服務多年，退休時全鎮記得並感謝他，主題是「默默付出會被記得與敬重」。其他選項太窄或離題。",
+    vocabZh:"lighthouse = 燈塔；retire = 退休；honor = 敬重" },
+  { subject:"reading", strand:"informational", rit:192, skill:"Cause and effect",
+    passage:"Plants need sunlight to make food. If a plant is kept in a dark closet, its leaves turn yellow and it grows weak. That is why gardeners place pots near sunny windows.",
+    question:"Why do leaves turn yellow in a dark closet?", choices:["The closet is too cold.","The plant cannot make food without sunlight.","Yellow is the plant's favorite color.","Pots are too small for plants."], answerIndex:1,
+    hintZh:"因果題：先找結果（葉子變黃），再往前找原因句。",
+    explanationZh:"第一句說植物需要陽光製造食物，沒陽光就變黃變弱，所以選 B。其他選項文中沒提。",
+    vocabZh:"closet = 壁櫥；gardener = 園丁" },
+  { subject:"reading", strand:"informational", rit:208, skill:"Compare and contrast",
+    passage:"Frogs and toads look alike, but their skin is different. Frogs have smooth, wet skin and long legs for jumping. Toads have dry, bumpy skin and shorter legs, so they mostly walk instead of hop.",
+    question:"How are toads different from frogs?", choices:["Toads have smooth, wet skin.","Toads mostly walk and have bumpy skin.","Toads have longer legs than frogs.","Toads cannot live near water."], answerIndex:1,
+    hintZh:"比較題把兩邊分開看：先圈 frogs 的特徵，再圈 toads 的。",
+    explanationZh:"文中說 toads 皮膚乾燥粗糙、腿短、多半用走的，選 B。A、C 講的是 frogs 或講反了。",
+    vocabZh:"bumpy = 凹凸不平的；hop = 跳" },
+  { subject:"reading", strand:"informational", rit:216, skill:"Text features",
+    passage:"[Heading: How Volcanoes Erupt]\nDeep under the ground, rock melts into magma. Pressure builds for years. When the pressure becomes too strong, magma bursts through the surface as lava, and ash clouds rise into the sky.",
+    question:"What is the main purpose of the heading?", choices:["To tell readers what the section will explain","To give the author's opinion","To list the steps in order","To define the word magma"], answerIndex:0,
+    hintZh:"標題的功能是「預告」：讀者還沒讀內文，就先知道這段要講什麼。",
+    explanationZh:"標題 How Volcanoes Erupt 預告這段要說明火山如何噴發，選 A。步驟在內文，不在標題。",
+    vocabZh:"erupt = 噴發；pressure = 壓力；ash = 火山灰" },
+  { subject:"reading", strand:"informational", rit:226, skill:"Claim and evidence",
+    passage:"Our school should recycle paper. Last month, classes threw away 300 kilograms of paper — enough to fill a small truck. Recycling that paper could save about five trees and keep the schoolyard cleaner.",
+    question:"Which sentence is evidence for the author's claim?", choices:["\"Our school should recycle paper.\"","\"Classes threw away 300 kilograms of paper last month.\"","\"Recycling is a good habit for everyone.\"","\"Trucks can carry heavy loads.\""], answerIndex:1,
+    hintZh:"主張是作者的意見，證據是能測量的事實或數字。哪一句有數字？",
+    explanationZh:"300 公斤是可測量的事實，支持「應該回收」的主張，選 B。A 是主張本身，不是證據。",
+    vocabZh:"claim = 主張；evidence = 證據；recycle = 回收" },
+  { subject:"reading", strand:"vocabulary", rit:196, skill:"Vocabulary in context",
+    passage:"The ancient castle was built more than 800 years ago. Its stone walls have watched kings come and go.",
+    question:"What does \"ancient\" mean?", choices:["Very old","Very tall","Brand new","Made of stone"], answerIndex:0,
+    hintZh:"找時間線索：800 years ago 告訴你 ancient 的意思。",
+    explanationZh:"800 年前蓋的城堡當然是「非常古老」，ancient = 古老的。石牆是材料，不是 ancient 的意思。",
+    vocabZh:"ancient = 古老的；castle = 城堡" },
+  { subject:"reading", strand:"vocabulary", rit:206, skill:"Suffix",
+    passage:"The instructions were useless — they were written for a different machine, so they did not help at all.",
+    question:"The suffix \"-less\" in \"useless\" means —", choices:["full of","without","again","more"], answerIndex:1,
+    hintZh:"想想 homeless、fearless：-less 都表示「沒有……」。",
+    explanationZh:"useless = 沒有用處，-less 表示 without（沒有）。full of 是 -ful，例如 helpful。",
+    vocabZh:"instruction = 說明；useless = 無用的" },
+  { subject:"reading", strand:"vocabulary", rit:214, skill:"Vocabulary in context",
+    passage:"Nina was reluctant to jump into the cold pool. She stood at the edge for five minutes, dipping one toe in and pulling it back.",
+    question:"\"Reluctant\" most nearly means —", choices:["eager and excited","not willing or hesitant","very brave","unable to swim"], answerIndex:1,
+    hintZh:"看她的動作：站五分鐘、腳趾碰水又縮回。這是想跳還是不想跳？",
+    explanationZh:"猶豫不決、腳趾縮回，表示 reluctant = 不情願、遲疑。eager 是迫不及待，剛好相反。",
+    vocabZh:"reluctant = 不情願的；hesitant = 猶豫的；dip = 沾一下" },
+  { subject:"reading", strand:"vocabulary", rit:224, skill:"Greek root",
+    passage:"Plants use photosynthesis to turn sunlight into food. The word part \"photo\" comes from Greek and means \"light.\"",
+    question:"Based on the root \"photo,\" a \"photograph\" is most likely —", choices:["a drawing made with light","a machine that makes food","a plant that grows in the dark","a song about the sun"], answerIndex:0,
+    hintZh:"photo = light。photograph 是用什麼「畫」出來的圖？",
+    explanationZh:"photo 表示光，photograph 是用光記錄影像的照片，也就是「用光畫的圖」，選 A。",
+    vocabZh:"photosynthesis = 光合作用；root = 字根" },
+  { subject:"language", strand:"grammar", rit:194, skill:"Irregular plural",
+    passage:"", question:"Which sentence is correct?",
+    choices:["The childs are playing outside.","The children are playing outside.","The childes are playing outside.","The child are playing outside."], answerIndex:1,
+    hintZh:"child 的複數是不規則的，不能直接加 s。想想你聽過哪個字。",
+    explanationZh:"child 的複數是 children，動詞用 are，選 B。childs、childes 都不存在。",
+    vocabZh:"irregular = 不規則的" },
+  { subject:"language", strand:"grammar", rit:204, skill:"Comparatives",
+    passage:"This puzzle is ___ than the one we did yesterday. It has 500 more pieces!",
+    question:"Which word best completes the sentence?", choices:["hard","harder","hardest","more hard"], answerIndex:1,
+    hintZh:"看到 than 就知道是兩者比較，要用比較級。",
+    explanationZh:"than 表示比較兩件事，用 harder。hardest 是三者以上最……，more hard 不合文法習慣。",
+    vocabZh:"piece = （拼圖）片" },
+  { subject:"language", strand:"grammar", rit:214, skill:"Conjunctions",
+    passage:"___ it was raining hard, the soccer game continued, and nobody wanted to leave.",
+    question:"Which word best completes the sentence?", choices:["Because","Although","So","Unless"], answerIndex:1,
+    hintZh:"下大雨（負面）→ 比賽繼續（出乎意料）。這是轉折還是因果？",
+    explanationZh:"下雨卻繼續比賽是轉折，用 Although（雖然）。Because 會變成「因為下雨所以繼續」，邏輯不通。",
+    vocabZh:"although = 雖然；continue = 繼續" },
+  { subject:"language", strand:"grammar", rit:222, skill:"Relative pronoun",
+    passage:"The scientist ___ discovered the new frog species named it after her daughter.",
+    question:"Which word best completes the sentence?", choices:["which","who","whom's","what"], answerIndex:1,
+    hintZh:"先行詞是 scientist（人）。指人用 who，指東西用 which。",
+    explanationZh:"scientist 是人，而且是子句的主詞，用 who。which 用在東西，what 不能這樣接。",
+    vocabZh:"species = 物種；discover = 發現" },
+  { subject:"language", strand:"mechanics", rit:192, skill:"End punctuation",
+    passage:"", question:"Which sentence is punctuated correctly?",
+    choices:["Where did you put my notebook.","Where did you put my notebook?","Where did you put my notebook,","Where did you put my notebook!."], answerIndex:1,
+    hintZh:"Where 開頭在問問題，句尾要用哪個符號？",
+    explanationZh:"問句結尾用問號，選 B。句號用在陳述句，逗號不能結束句子。",
+    vocabZh:"punctuate = 加標點" },
+  { subject:"language", strand:"mechanics", rit:206, skill:"Quotation marks",
+    passage:"", question:"Which sentence is punctuated correctly?",
+    choices:["\"Watch out\" shouted Ben.","\"Watch out!\" shouted Ben.","Watch out!\" shouted Ben.","\"Watch out! shouted Ben.\""], answerIndex:1,
+    hintZh:"說的話要放在引號裡，驚嘆號放在引號裡面還是外面？",
+    explanationZh:"Ben 喊的話 Watch out! 全部在引號內，驚嘆號也在引號裡，選 B。",
+    vocabZh:"shout = 大喊" },
+  { subject:"language", strand:"mechanics", rit:216, skill:"Homophones",
+    passage:"The students left ___ backpacks by the door, and now ___ going to the library.",
+    question:"Which pair of words completes the sentence correctly?", choices:["there / their","their / they're","they're / there","their / there"], answerIndex:1,
+    hintZh:"第一格是「他們的」書包，第二格是「他們正在」去圖書館（they are 的縮寫）。",
+    explanationZh:"their = 他們的（所有格），they're = they are，選 B。there 是「那裡」。",
+    vocabZh:"homophone = 同音字" },
+  { subject:"language", strand:"mechanics", rit:224, skill:"Its vs. it's",
+    passage:"The robot turned ___ head and said, \"___ time to clean up!\"",
+    question:"Which pair of words completes the sentence correctly?", choices:["it's / Its","its / It's","its / Its","it's / It's"], answerIndex:1,
+    hintZh:"第一格是「它的」頭（所有格不加撇號），第二格是 it is 的縮寫。",
+    explanationZh:"its 是所有格「它的」，不加撇號；it's 是 it is 的縮寫，選 B。這是最常考的陷阱！",
+    vocabZh:"robot = 機器人" },
+  { subject:"language", strand:"writing", rit:196, skill:"Topic sentence",
+    passage:"Paragraph: \"___. They help pollinate flowers, make honey, and even tell other bees where food is by dancing.\"",
+    question:"Which topic sentence best begins the paragraph?", choices:["Bees are amazing insects.","Honey tastes sweet on toast.","My garden has many flowers.","Dancing is fun exercise."], answerIndex:0,
+    hintZh:"主題句要能罩住後面所有句子：授粉、蜂蜜、跳舞溝通，都是在講什麼？",
+    explanationZh:"後面三件事都在講蜜蜂多厲害，所以主題句是 Bees are amazing insects。其他選項只罩住一小部分。",
+    vocabZh:"pollinate = 授粉；insect = 昆蟲" },
+  { subject:"language", strand:"writing", rit:208, skill:"Supporting detail",
+    passage:"Topic sentence: \"Our library is a great place to study.\"",
+    question:"Which detail best supports the topic sentence?", choices:["The library was built in 1990.","It has quiet tables, bright lamps, and helpers who find books for you.","Many libraries exist in other cities.","I once lost a book and paid a fine."], answerIndex:1,
+    hintZh:"支持細節要證明「適合讀書」。安靜桌子、檯燈、幫忙找書的人，哪個最有關？",
+    explanationZh:"B 的三個細節都直接說明為什麼適合讀書。建造年份、別的城市、罰款都和「適合讀書」無關。",
+    vocabZh:"fine = 罰款；detail = 細節" },
+  { subject:"language", strand:"writing", rit:218, skill:"Combining sentences",
+    passage:"Original: \"The cake was delicious. It was also very pretty.\"",
+    question:"Which sentence best combines the two sentences?", choices:["The cake was delicious, it was also very pretty.","The cake was delicious and very pretty.","The cake was delicious because pretty.","Delicious the cake was also pretty."], answerIndex:1,
+    hintZh:"合併句子要簡潔又合文法。用 and 連接兩個形容詞最乾淨。",
+    explanationZh:"B 用 and 合併，簡潔正確。A 是逗號黏接兩個完整句（comma splice），C、D 文法錯誤。",
+    vocabZh:"combine = 合併；delicious = 美味的" },
+  { subject:"language", strand:"writing", rit:228, skill:"Removing redundancy",
+    passage:"Original sentence: \"The small little puppy barked loudly at the big huge truck.\"",
+    question:"Which revision removes the repeated meanings?", choices:["The small puppy barked loudly at the huge truck.","The small little puppy barked at the truck loudly.","The puppy barked loudly loudly at the truck.","The little small puppy barked at the huge big truck."], answerIndex:0,
+    hintZh:"small 和 little 意思重複，big 和 huge 也重複。各留一個就好。",
+    explanationZh:"A 各刪掉一個重複詞，句子變乾淨。其他選項還留著重複或變得更怪。",
+    vocabZh:"redundancy = 冗贅、重複" }
+]);
+</script>
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function freshProgress(){
+  return { stars:0, sessions:0,
+    reading:{ rit:BASE.reading, played:0, correct:0 },
+    language:{ rit:BASE.language, played:0, correct:0 },
+    mistakes:[] };
+}
+var progress = freshProgress();
+var code = "";
+var unlocked = false;
+var session = null;
+
+function clampRit(r){ return Math.max(185, Math.min(235, Math.round(r))); }
+function show(view){
+  ["gateView","homeView","quizView","resultView"].forEach(function(v){ $(v).classList.toggle("hidden", v!==view); });
+  window.scrollTo(0,0);
+}
+function renderStats(){
+  $("statStars").textContent = progress.stars;
+  $("statSessions").textContent = progress.sessions;
+  $("statReading").textContent = progress.reading.rit;
+  $("statLanguage").textContent = progress.language.rit;
+  var list = $("mistakeList");
+  if(!progress.mistakes.length){
+    list.innerHTML = '<p class="muted">寶箱還是空的。探險中答錯的題目會收進來，之後可以回來複習。</p>';
+    return;
+  }
+  list.innerHTML = progress.mistakes.slice(0,8).map(function(m){
+    return '<div class="mistake"><b>' + esc(m.skill) + '</b> <span class="muted">(' +
+      (m.subject==="reading" ? "Reading" : "Language") + ')</span><br>' + esc(m.question) +
+      '<br><span class="muted">正確答案：</span><b>' + esc(m.answer) + '</b></div>';
+  }).join("");
+}
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function setStatus(msg, kind){
+  var el = $("cloudStatus"); el.textContent = msg;
+  el.className = "status" + (kind ? " " + kind : "");
+}
+function validCode(){ return unlocked && !!code; }
+function sbHeaders(extra){
+  var h = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY,
+    "Content-Type": "application/json" };
+  if(extra) for(var k in extra) h[k] = extra[k];
+  return h;
+}
+function cloudError(status){
+  if(status===404) return "雲端存檔還沒開通：請家長展開下方「家長區」，把 SQL 貼到 Supabase 執行一次。在那之前，進度先留在這個頁面，練習照常玩。";
+  return "雲端連線失敗（代碼 " + status + "）。進度先留在這個頁面，稍後再按存檔試試。";
+}
+function loadProgress(){
+  if(!validCode()) return;
+  $("loadBtn").disabled = true;
+  setStatus("正在雲端讀取你的進度……");
+  fetch(SUPABASE_URL + "/rest/v1/map_progress?id=eq." + encodeURIComponent(code) + "&select=data",
+    { headers: sbHeaders() })
+  .then(function(r){
+    if(!r.ok) throw { status:r.status };
+    return r.json();
+  }).then(function(rows){
+    if(rows.length && rows[0].data && typeof rows[0].data === "object"){
+      var d = rows[0].data, f = freshProgress();
+      progress = { stars:d.stars||0, sessions:d.sessions||0,
+        reading:Object.assign(f.reading, d.reading||{}),
+        language:Object.assign(f.language, d.language||{}),
+        mistakes:Array.isArray(d.mistakes) ? d.mistakes.slice(0,30) : [] };
+      renderStats();
+      setStatus("進度讀回來了：星星 " + progress.stars +
+        " 顆、完成 " + progress.sessions + " 次探險。玩完會自動存檔。", "ok");
+    } else {
+      setStatus("還沒有存檔紀錄，沒關係——玩完一次探險，就會自動建立你的檔案。", "ok");
+    }
+  }).catch(function(e){
+    setStatus(cloudError(e && e.status), "warn");
+  }).then(function(){ $("loadBtn").disabled = false; });
+}
+function saveProgress(silent){
+  if(!validCode()) return Promise.resolve(false);
+  if(!silent) setStatus("存檔中……");
+  return fetch(SUPABASE_URL + "/rest/v1/map_progress", {
+    method:"POST",
+    headers: sbHeaders({ "Prefer":"resolution=merge-duplicates,return=minimal" }),
+    body: JSON.stringify({ id:code, data:progress, updated_at:new Date().toISOString() })
+  }).then(function(r){
+    if(!r.ok) throw { status:r.status };
+    setStatus("存檔成功！星星和進度已存到雲端，換裝置輸入同一個探險名字就能接著玩。", "ok");
+    return true;
+  }).catch(function(e){
+    setStatus(cloudError(e && e.status), "warn");
+    return false;
+  });
+}
+
+/* ---------- adaptive session ---------- */
+function pickQuestion(){
+  var pool = BANK.filter(function(q){ return q.subject===session.subject && session.used.indexOf(q)===-1; });
+  if(!pool.length) pool = BANK.filter(function(q){ return q.subject===session.subject; });
+  pool.sort(function(a,b){
+    var da = Math.abs(a.rit - session.rit) + (a.strand===session.lastStrand ? 6 : 0);
+    var db = Math.abs(b.rit - session.rit) + (b.strand===session.lastStrand ? 6 : 0);
+    return da - db;
+  });
+  var top = pool.slice(0, Math.min(3, pool.length));
+  return top[Math.floor(Math.random()*top.length)];
+}
+function startSession(subject){
+  if(!unlocked) return;
+  session = { subject:subject, rit:progress[subject].rit, n:0, total:10,
+    correct:0, stars:0, used:[], lastStrand:"", review:[], current:null, hintUsed:false, answered:false };
+  show("quizView");
+  nextQuestion();
+}
+function nextQuestion(){
+  session.n += 1;
+  session.hintUsed = false;
+  session.answered = false;
+  var q = pickQuestion();
+  session.current = q;
+  session.used.push(q);
+  session.lastStrand = q.strand;
+  $("quizSubject").textContent = session.subject==="reading" ? "Reading 閱讀探險" : "Language 語言探險";
+  $("quizCount").textContent = "第 " + session.n + " / " + session.total + " 題";
+  $("quizRit").textContent = "難度 RIT " + q.rit;
+  $("quizSkill").textContent = STRAND_LABEL[q.strand] + " · " + q.skill;
+  var p = $("quizPassage");
+  if(q.passage){ p.textContent = q.passage; p.classList.remove("hidden"); }
+  else p.classList.add("hidden");
+  $("quizQuestion").textContent = q.question;
+  $("quizHint").classList.add("hidden");
+  $("quizFeedback").classList.add("hidden");
+  $("nextBtn").classList.add("hidden");
+  $("hintBtn").classList.remove("hidden");
+  $("hintBtn").disabled = false;
+  var path = "";
+  for(var i=1;i<=session.total;i++)
+    path += '<div class="dot' + (i<session.n ? " done" : i===session.n ? " now" : "") + '"></div>';
+  $("quizPath").innerHTML = path;
+  var letters = ["A","B","C","D"];
+  $("quizChoices").innerHTML = q.choices.map(function(c,i){
+    return '<button type="button" class="choice" data-i="' + i + '">' +
+      '<span class="letter">' + letters[i] + '</span><span>' + esc(c) + '</span></button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".choice"), function(btn){
+    btn.addEventListener("click", function(){ answer(parseInt(btn.getAttribute("data-i"),10)); });
+  });
+}
+function answer(i){
+  if(session.answered) return;
+  session.answered = true;
+  var q = session.current;
+  var right = i === q.answerIndex;
+  Array.prototype.forEach.call(document.querySelectorAll(".choice"), function(btn, idx){
+    btn.disabled = true;
+    if(idx === q.answerIndex) btn.classList.add("correct");
+    else if(idx === i) btn.classList.add("wrong");
+  });
+  var gained = 0;
+  if(right){
+    session.correct += 1;
+    gained = session.hintUsed ? 2 : 3;
+    session.stars += gained;
+    session.rit = clampRit(session.rit + (session.hintUsed ? 3 : 5));
+  } else {
+    session.rit = clampRit(session.rit - 4);
+    progress.mistakes.unshift({ subject:session.subject, skill:q.skill,
+      question:q.question, answer:q.choices[q.answerIndex] });
+    progress.mistakes = progress.mistakes.slice(0,30);
+  }
+  session.review.push({ q:q, right:right, picked:i });
+  var fb = $("quizFeedback");
+  fb.className = "feedback " + (right ? "good" : "bad");
+  fb.innerHTML = "<h3>" + (right
+      ? "答對了！+" + gained + " 顆星星，下一題難一點點。"
+      : "差一點！正確答案是 " + ["A","B","C","D"][q.answerIndex] + "，我們退一步找線索。") +
+    "</h3><div>" + esc(q.explanationZh) + "</div>" +
+    (q.vocabZh ? '<div class="vocab">單字小抄：' + esc(q.vocabZh) + "</div>" : "");
+  $("hintBtn").classList.add("hidden");
+  var nb = $("nextBtn");
+  nb.textContent = session.n >= session.total ? "看探險結果 →" : "下一題 →";
+  nb.classList.remove("hidden");
+  nb.focus();
+}
+function finishSession(){
+  var s = session;
+  progress.stars += s.stars;
+  progress.sessions += 1;
+  var rec = progress[s.subject];
+  rec.rit = s.rit;
+  rec.played += s.total;
+  rec.correct += s.correct;
+  renderStats();
+  $("resultStars").textContent = "★ " + s.stars;
+  $("resultTitle").textContent = s.correct >= 8 ? "太厲害了，探險大成功！"
+    : s.correct >= 5 ? "探險完成，做得好！" : "探險完成，錯題都是寶藏！";
+  $("resultText").textContent = (s.subject==="reading" ? "Reading" : "Language") +
+    " 答對 " + s.correct + " / " + s.total + " 題，得到 " + s.stars +
+    " 顆星星。練習 RIT 現在是 " + s.rit + "（出發點 " + BASE[s.subject] + "）。";
+  $("resultReview").innerHTML = s.review.map(function(r, idx){
+    return '<div class="mistake"><b>第 ' + (idx+1) + ' 題 ' + (r.right ? "✓" : "✗") +
+      '</b> <span class="muted">' + esc(r.q.skill) + ' · RIT ' + r.q.rit + '</span><br>' +
+      esc(r.q.question) + '<br><span class="muted">正確答案：</span><b>' +
+      esc(r.q.choices[r.q.answerIndex]) + '</b><br><span class="muted">' +
+      esc(r.q.explanationZh) + '</span></div>';
+  }).join("");
+  show("resultView");
+  if(unlocked){
+    $("resultSave").textContent = "正在自動存檔到雲端……";
+    saveProgress(true).then(function(ok){
+      $("resultSave").textContent = ok
+        ? "已自動存檔到雲端。"
+        : "雲端存檔還沒開通，進度先留在這個頁面；請家長看首頁「家長區」開通一次。";
+    });
+  } else {
+    $("resultSave").textContent = "";
+  }
+}
+
+$("startReading").addEventListener("click", function(){ startSession("reading"); });
+$("startLanguage").addEventListener("click", function(){ startSession("language"); });
+$("loadBtn").addEventListener("click", loadProgress);
+$("saveBtn").addEventListener("click", function(){ saveProgress(false); });
+$("hintBtn").addEventListener("click", function(){
+  if(!session || session.answered) return;
+  session.hintUsed = true;
+  var h = $("quizHint");
+  h.textContent = "教練提示：" + session.current.hintZh;
+  h.classList.remove("hidden");
+  $("hintBtn").disabled = true;
+});
+$("nextBtn").addEventListener("click", function(){
+  if(session.n >= session.total) finishSession(); else nextQuestion();
+});
+$("quitBtn").addEventListener("click", function(){ renderStats(); show("homeView"); });
+$("againBtn").addEventListener("click", function(){ startSession(session.subject); });
+$("homeBtn").addEventListener("click", function(){ renderStats(); show("homeView"); });
+$("copySqlBtn").addEventListener("click", function(){
+  var text = $("sqlText").textContent;
+  function done(){ $("copySqlBtn").textContent = "已複製，貼到 Supabase SQL Editor 按 Run"; }
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done, done);
+  else done();
+});
+function nameHash(s){
+  var x = 2166136261;
+  for(var i=0;i<s.length;i++){ x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; }
+  return x >>> 0;
+}
+$("gateForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var name = $("gateInput").value.trim();
+  if(nameHash(name) === 2417119944){
+    unlocked = true;
+    code = "explorer-901252c8";
+    $("gateInput").value = "";
+    $("gateMsg").classList.add("hidden");
+    renderStats();
+    show("homeView");
+    loadProgress();
+  } else {
+    $("gateMsg").classList.remove("hidden");
+    $("gateInput").select();
+  }
+});
+renderStats();
+$("gateInput").focus();
+</script>
+</body>
+</html>
