@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
+<title>轉角的太陽日記</title><link>https://suncornergoods.blogspot.com/</link><language>zh-tw</language>
+<description>一個爸爸的日常觀察，陪孩子長大</description>
+<itunes:author>轉角的太陽日記</itunes:author>
+<itunes:owner><itunes:name>轉角的太陽日記</itunes:name><itunes:email>joshht.channel@gmail.com</itunes:email></itunes:owner>
+<itunes:image href="https://jasonxleg.github.io/aigames/podcast-cover.jpg"/>
+<itunes:category text="Kids &amp; Family"><itunes:category text="Parenting"/></itunes:category>
+<itunes:explicit>false</itunes:explicit>
+<item><title>怎麼幫孩子選暑期和寒假營</title><description>跟著營隊老師嘗試新事物，學習新知識，學習獨立</description>
+<pubDate>Sat, 19 Dec 2026 16:40:00 GMT</pubDate><guid>post9-20261219</guid>
+<enclosure url="https://muse.ai/podcasts/media/1393427410520693/034df845-4009-40bd-b9cb-92d456d7a7cf/ep-060a8812-2358-4f1b-afa7-129970ece709.mp3" length="4600000" type="audio/mpeg"/>
+<itunes:duration>284</itunes:duration></item>
+</channel></rss>
